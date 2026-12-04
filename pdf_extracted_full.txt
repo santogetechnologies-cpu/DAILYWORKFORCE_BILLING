@@ -1,0 +1,810 @@
+=== PAGE 1 ===
+Work, Site & Workforce Management​
+Applicable businesses: Construction, Plumbing, Electrical, Carpentry, Painting, Custom 
+Manufacturing, Jewellery, Tailoring, Printing, Consultation, AMC and Repair Services. 
+The specification is organized into 12 major modules, following the complete business 
+workflow from customer enquiry to project closure, workforce payroll, financial reconciliation 
+and profitability analysis. 
+1. System Overview & Configuration 
+1.1 Purpose 
+Manage all work-based business operations through a unified system, including quotations, 
+job orders, site projects, materials, employees, subcontractors, billing, salaries, expenses 
+and revenue leakage prevention. 
+1.2 Work Management Modes 
+Work mode 
+Description 
+Billing methods 
+Shop Job Order 
+Custom products and workshop 
+orders 
+Fixed, advance, delivery 
+Site Project 
+Customer-location work and 
+construction 
+Milestone, measurement, 
+labour 
+Service & 
+Consultation 
+Professional services, repair and 
+maintenance 
+Visit, hourly, retainer, fixed 
+1.3 System Configuration 
+●​ Work modes and numbering series 
+●​ Quotation validity and minimum profit margins 
+●​ Advance payment requirements 
+●​ Discount limits by user role 
+●​ Attendance cut-off and overtime rules 
+●​ Material wastage and approval limits 
+●​ Retention and warranty configuration 
+●​ Tax, GST, TDS, PF and ESI settings 
+●​ Financial period locking 
+
+
+=== PAGE 2 ===
+●​ Language, invoice and document templates 
+●​ Branch-wise configuration 
+2. Customer, Enquiry & Work Management 
+2.1 Customer Management 
+●​ Customer profiles, contact information and GST details 
+●​ Multiple site addresses per customer 
+●​ Customer-specific pricing and rate cards 
+●​ Credit limits and outstanding balances 
+●​ Customer work history and documents 
+●​ Duplicate customer detection 
+2.2 Enquiry Management 
+●​ Enquiries from calls, WhatsApp, websites, referrals and walk-ins 
+●​ Lead assignment to employees 
+●​ Follow-up scheduling and reminders 
+●​ Customer requirements, estimated budgets and locations 
+●​ Enquiry status and conversion tracking 
+●​ Lost enquiry reasons and reports 
+2.3 Site Survey & Visit Management 
+●​ Site visit scheduling and employee assignment 
+●​ Site measurements and area details 
+●​ Photos, notes and customer requirements 
+●​ Visit charges, waivers and adjustments 
+●​ Survey reports and approval 
+2.4 Work / Job Management 
+Each Work record includes: 
+●​ Unique work number 
+●​ Customer and location 
+●​ Work type and mode 
+●​ Scope and estimated value 
+●​ Assigned manager and supervisor 
+●​ Start date and expected completion 
+●​ Contract and payment details 
+●​ Current progress and status 
+●​ Linked workers, materials, expenses and invoices 
+2.5 Work Lifecycle 
+
+
+=== PAGE 3 ===
+Enquiry & Site Survey 
+Customer requirements, measurements, visit report 
+Quotation & Approval 
+Costing, pricing, revisions, customer acceptance 
+Contract & Advance 
+Payment schedule, terms, advance collection 
+Planning & Execution 
+Workforce, materials, tools, daily progress 
+Measurement & Billing 
+Progress approval, variations, running bills 
+Completion & Closure 
+Handover, final bill, retention, profit review 
+3. Quotation, Contract & Billing Management 
+3.1 Quotation Management 
+●​ Create quotations from enquiries and surveys 
+●​ Room-wise, area-wise and trade-wise quotations 
+●​ Material, labour, subcontract and service pricing 
+●​ Fixed, measurement-based and daily-rate pricing 
+●​ Cost estimation and profit margin calculation 
+●​ Wastage and contingency allowances 
+●​ Customer-specific rate cards 
+●​ Optional items and packages 
+●​ Discounts with role-based approval 
+●​ GST calculation by line 
+●​ Multiple quotation versions 
+●​ Quotation expiry and rate locking 
+●​ PDF and WhatsApp sharing 
+●​ Customer acceptance through signature or OTP 
+●​ One-click conversion to contract 
+3.2 Contract Management 
+●​ Contract creation from approved quotations 
+●​ Scope, value, tax and payment terms 
+●​ Start and completion dates 
+
+
+=== PAGE 4 ===
+●​ Stage-wise payment schedules 
+●​ Retention, warranty and penalty conditions 
+●​ Contract documents and approvals 
+●​ Advance payment collection 
+●​ Minimum advance enforcement 
+●​ Contract amendment history 
+3.3 Billing Management 
+Billing type 
+Calculation 
+Fixed Contract 
+Contract value or milestone percentage 
+Measurement-Base
+d 
+Approved quantity × rate 
+Material + Labour 
+Billable materials + labour charges 
+Daily Labour 
+Confirmed worker days × customer billing rate 
+Consultation 
+Visit, hourly, fixed or percentage fee 
+Retainer / AMC 
+Scheduled recurring service charges 
+3.4 Billing Documents 
+●​ Advance receipt and advance invoice 
+●​ Running Account (RA) bill 
+●​ Final invoice 
+●​ Proforma invoice 
+●​ Delivery challan 
+●​ Credit note and debit note 
+●​ Cancellation invoice 
+●​ Retention release invoice or adjustment 
+●​ Refund receipt 
+3.5 Billing Controls 
+
+
+=== PAGE 5 ===
+●​ Prevent billing beyond approved contract value 
+●​ Automatically include approved variations 
+●​ Automatically include billable materials and labour 
+●​ Adjust customer advances across invoices 
+●​ Apply retention and deductions 
+●​ Prevent duplicate billing 
+●​ Track unbilled work and pending invoices 
+●​ Validate GST and invoice numbering 
+4. Project Planning & Site Execution 
+4.1 Project Planning 
+●​ Stage and milestone creation 
+●​ Planned start and completion dates 
+●​ Task dependencies 
+●​ Material requirements and procurement planning 
+●​ Workforce requirements by skill 
+●​ Equipment and tool requirements 
+●​ Subcontractor planning 
+●​ Estimated project budget 
+●​ Site risks, permits and access requirements 
+4.2 Daily Site Operations 
+●​ Daily work allocation 
+●​ Supervisor assignment 
+●​ Workforce attendance confirmation 
+●​ Work completed and quantity reporting 
+●​ Material usage reporting 
+●​ Daily progress photos 
+●​ Delays, issues and customer instructions 
+●​ Next-day workforce and material planning 
+4.3 Measurement & Progress 
+●​ Measurement sheets by work item and area 
+●​ Length, breadth, height and quantity calculations 
+●​ Opening and deduction calculations 
+●​ Previous, current and cumulative measurements 
+●​ Photo evidence and remarks 
+●​ Customer or supervisor approval 
+●​ Stage-wise progress percentages 
+●​ Planned versus actual completion 
+●​ Delay tracking and reasons 
+4.4 Variation & Extra Work 
+
+
+=== PAGE 6 ===
+●​ Additional work requests 
+●​ Reduced scope requests 
+●​ Revised quantities and rates 
+●​ Impact on project value and timeline 
+●​ Customer approval 
+●​ Manager or owner approval 
+●​ Automatic contract value adjustment 
+●​ Billing of approved extra work 
+●​ Alerts for unapproved work 
+4.5 Completion & Handover 
+●​ Final work inspection 
+●​ Snag and defect lists 
+●​ Rework management 
+●​ Final measurements 
+●​ Material reconciliation 
+●​ Tool return verification 
+●​ Customer handover approval 
+●​ Final billing and outstanding settlement 
+●​ Work closure and profitability review 
+5. Workforce, Attendance & Payroll Management 
+5.1 Employee & Worker Management 
+●​ Worker personal and contact information 
+●​ Identity documents and certificates 
+●​ Role, trade and skill level 
+●​ Employment type 
+●​ Daily, monthly, hourly, piece-rate or contract pay 
+●​ Wage rate history 
+●​ Overtime and holiday rules 
+●​ Customer billing rates 
+●​ Bank and UPI information 
+●​ Joining, leave and exit details 
+●​ Document expiry reminders 
+5.2 Workforce Allotment 
+●​ Daily worker assignment by project or site 
+●​ Assign to shop, office, van or leave 
+●​ Full-day and half-day assignments 
+●​ Split work between multiple sites 
+●​ Copy previous day's allotment 
+●​ Reusable team templates 
+●​ Skill-based workforce demand comparison 
+
+
+=== PAGE 7 ===
+●​ Worker availability and leave checks 
+●​ Duplicate assignment prevention 
+5.3 Attendance Management 
+●​ Supervisor-based attendance 
+●​ QR attendance 
+●​ Selfie and location attendance 
+●​ Full day, half day and custom hours 
+●​ Overtime and night shifts 
+●​ Paid and unpaid leave 
+●​ Holidays and weekly offs 
+●​ Idle worker tracking 
+●​ Late attendance edit approvals 
+●​ Automatic site labour cost allocation 
+5.4 Salary & Wage Calculation 
+Pay type 
+Calculation 
+Daily Wage 
+Daily rate × attendance 
+Monthly Salary 
+Salary adjusted for payable days and leave rules 
+Hourly 
+Approved hours × hourly rate 
+Piece Rate 
+Approved output × unit rate 
+Contract Labour Approved contract amount and agreed 
+distribution 
+Overtime 
+Approved overtime hours × applicable rate 
+5.5 Payroll Management 
+●​ Daily, weekly and monthly payroll 
+●​ Attendance-based salary generation 
+●​ Overtime and allowances 
+
+
+=== PAGE 8 ===
+●​ Employee advances and loans 
+●​ Loan instalments and recoveries 
+●​ Bonuses, incentives and commissions 
+●​ Reimbursements 
+●​ Statutory deductions 
+●​ Payroll preview and approval 
+●​ Cash, UPI and bank payments 
+●​ Partial salary payments 
+●​ Salary balance carry-forward 
+●​ Payslip generation and sharing 
+●​ Payroll accounting entries 
+5.6 Employee Exit & Settlement 
+●​ Final salary calculation 
+●​ Pending advances and loans 
+●​ Held salary release 
+●​ Tool and asset clearance 
+●​ Notice period rules 
+●​ Final settlement 
+●​ Experience letter 
+●​ Employee status and history 
+5.7 Workforce Productivity 
+●​ Labour cost per site 
+●​ Labour cost per unit or square foot 
+●​ Worker productivity 
+●​ Overtime analysis 
+●​ Idle workforce cost 
+●​ Rework and efficiency comparison 
+6. Inventory, Material & Equipment Management 
+6.1 Material Master 
+●​ Material name, code and category 
+●​ Unit of measurement 
+●​ Purchase and selling rates 
+●​ GST and HSN 
+●​ Batch and expiry 
+●​ Wastage allowance 
+●​ Billable or included classification 
+●​ Supplier and stock source 
+6.2 Stock Locations 
+
+
+=== PAGE 9 ===
+●​ Main store / godown 
+●​ Site-specific store 
+●​ Workshop stock 
+●​ Van stock, where enabled 
+●​ Customer-supplied material register 
+6.3 Material Operations 
+●​ Site material requisition 
+●​ Purchase orders 
+●​ Goods receipt 
+●​ Quality and quantity checks 
+●​ Main store to site transfer 
+●​ Site-to-site transfer 
+●​ Material issue and consumption 
+●​ Unused material returns 
+●​ Wastage and scrap recording 
+●​ Stock adjustments 
+●​ Site closing reconciliation 
+6.4 Material Cost Control 
+●​ Estimated versus actual material quantity 
+●​ Estimated versus actual material cost 
+●​ Excess usage alerts 
+●​ Material wastage analysis 
+●​ Stock shortage notifications 
+●​ Material rate comparison 
+●​ Billable material reconciliation 
+6.5 Customer-Supplied Materials 
+●​ Customer material receipt 
+●​ Quantity, weight and condition 
+●​ Usage tracking 
+●​ Remaining quantity 
+●​ Return confirmation 
+●​ Shortage and damage reporting 
+6.6 Tools & Equipment 
+●​ Tool and equipment register 
+●​ Purchase value and condition 
+●​ Issue to site or employee 
+●​ Expected return date 
+●​ Return and damage inspection 
+●​ Lost equipment tracking 
+●​ Tool rental charges 
+
+
+=== PAGE 10 ===
+●​ Maintenance schedules 
+●​ Tool cost allocation to projects 
+7. Vendor, Supplier & Subcontractor Management 
+7.1 Vendor Management 
+●​ Vendor profiles and trade categories 
+●​ GST, PAN and bank details 
+●​ Vendor rate cards 
+●​ Payment terms 
+●​ Vendor advances 
+●​ Outstanding balances 
+●​ TDS configuration 
+7.2 Subcontractor Management 
+●​ Subcontract work orders 
+●​ Scope and agreed rates 
+●​ Site and project assignment 
+●​ Work progress and measurements 
+●​ Supervisor verification 
+●​ Vendor bill validation 
+●​ Advance adjustments 
+●​ Vendor retention 
+●​ TDS deductions 
+●​ Partial and full payments 
+●​ Rework and cost recovery 
+●​ Vendor profitability comparison 
+7.3 External Purchases 
+●​ Job-specific external purchases 
+●​ Supplier invoice linking 
+●​ Material and service cost allocation 
+●​ Purchase approval limits 
+●​ Duplicate invoice prevention 
+●​ Purchase rate comparison 
+8. Finance, Expenses & Accounting 
+8.1 Customer Receipts 
+●​ Advance collections 
+●​ Running bill payments 
+●​ Final settlements 
+
+
+=== PAGE 11 ===
+●​ Retention collections 
+●​ Visit and consultation fees 
+●​ Refunds 
+●​ Cash, UPI, card, bank and cheque 
+●​ Partial payments 
+●​ Customer credit limits 
+●​ Payment reminders 
+●​ Outstanding ageing 
+8.2 Business Expenses 
+●​ Direct material purchases 
+●​ Labour and salary 
+●​ Transportation and loading 
+●​ Equipment rental 
+●​ Subcontractor charges 
+●​ Food and accommodation 
+●​ Permits and inspection fees 
+●​ Safety materials 
+●​ Fuel and vehicle expenses 
+●​ Office and administrative overheads 
+●​ Miscellaneous expenses 
+Every expense records its date, amount, category, linked Work, payment source, supporting 
+bill and approval status. 
+8.3 Petty Cash / Imprest 
+●​ Supervisor-wise cash float 
+●​ Cash issued and balance 
+●​ Site expense recording 
+●​ Receipt photo upload 
+●​ Expense verification 
+●​ Approval-based top-ups 
+●​ Unsupported expense alerts 
+●​ Periodic cash settlement 
+8.4 Financial Accounting 
+●​ Customer and vendor ledgers 
+●​ Cash and bank books 
+●​ Receivables and payables 
+●​ Salary payable and worker advances 
+●​ Customer advance liability 
+●​ Material and site cost postings 
+●​ GST and TDS accounting 
+●​ Retention receivables 
+●​ Credit and debit adjustments 
+
+
+=== PAGE 12 ===
+●​ Owner capital and drawings 
+●​ Automatic double-entry ledger posting 
+●​ Financial period closing 
+8.5 Project Profitability 
+●​ Contract value and approved variations 
+●​ Invoiced revenue 
+●​ Collected revenue 
+●​ Material cost 
+●​ Labour cost 
+●​ Subcontractor cost 
+●​ Direct expenses 
+●​ Allocated overhead 
+●​ Gross and net profitability 
+●​ Budget versus actual cost 
+●​ Work in progress and unbilled value 
+Important: Invoiced revenue, cash received and earned revenue must be tracked separately 
+to avoid incorrect profit calculations. 
+9. Revenue Leakage, Approvals & Audit Control 
+9.1 Revenue Leakage Prevention 
+Control area 
+System protection 
+Unbilled Work 
+Alerts and draft invoices 
+Unapproved Extra Work 
+Variation approval before billing or closure 
+Material Leakage 
+Issue, consumption and return 
+reconciliation 
+Labour Leakage 
+Verified attendance and overtime approval 
+Excess Discounts 
+Role-based limits 
+
+
+=== PAGE 13 ===
+Low-Margin Quotations 
+Minimum margin approval 
+Missing Advances 
+Work-start restrictions 
+Cash Leakage 
+Numbered receipts and cash reconciliation 
+Vendor Overbilling 
+Work order and measurement matching 
+Duplicate Payments 
+Invoice and payment validation 
+Lost Tools 
+Issue and return tracking 
+Unrecovered Advances 
+Worker and customer advance alerts 
+Unpaid Invoices 
+Ageing and credit control 
+Unrecorded Expenses 
+Approval and audit trail 
+Warranty Rework 
+Original project cost tracking 
+9.2 Roles & Permissions 
+●​ Owner / Superadmin 
+●​ Manager 
+●​ Site Supervisor 
+●​ Accountant 
+●​ Storekeeper 
+●​ Employee / Worker 
+●​ Optional customer access 
+Permissions cover viewing costs, approving quotations, discounts, variations, payroll, 
+material movements, payments, period reopening and project closure. 
+
+
+=== PAGE 14 ===
+9.3 Audit & Security 
+●​ Activity logs 
+●​ Edit and cancellation history 
+●​ Approval history 
+●​ User and timestamp tracking 
+●​ Mandatory reasons for sensitive changes 
+●​ Financial period locks 
+●​ Document and payment numbering controls 
+●​ Restricted data access 
+●​ Duplicate entry detection 
+●​ Offline synchronization conflict checks 
+10. Industry-Specific Workflows 
+Industry 
+Specialized requirements 
+Plumbing 
+Point measurement, pipe usage, material + labour billing 
+Electrical 
+Wiring points, fixtures, daily labour, material usage 
+Carpentry 
+Dimensions, wood type, drawings, finishing, installation 
+Painting 
+Area measurement, paint consumption, wastage 
+Construction 
+BOQ, stages, subcontractors, running bills 
+Flooring & Tiling 
+Area measurement, deductions, material consumption 
+Custom Jewellery 
+Metal purity, daily rates, weight, making charges, old gold 
+exchange 
+Tailoring 
+Customer measurements, cloth usage, trials, alterations 
+
+
+=== PAGE 15 ===
+Printing & Flex 
+Size, quantity, design approval, machine time 
+Event Garlands 
+Event dates, flower pricing, delivery, returnable props 
+Consultation & Design 
+Timesheets, deliverables, fees, visits 
+Repairs & 
+Maintenance 
+Service tickets, labour, spare parts, warranty 
+AMC Services 
+Recurring contracts, included visits, renewals, extra charges 
+10.1 Service, AMC & Warranty 
+●​ Fixed and hourly consultation 
+●​ Visit-based billing 
+●​ Timesheet-based service charges 
+●​ Monthly and annual AMC contracts 
+●​ Automatic recurring invoices 
+●​ Included and additional service visits 
+●​ AMC renewal reminders 
+●​ Warranty complaints 
+●​ Rework classification 
+●​ Customer cancellation and refunds 
+●​ Temporary work hold and restart 
+11. Dashboard, Reports & Notifications 
+11.1 Owner Dashboard 
+Dashboard layout — illustrative 
+Active Works 
+24 
+Workers Present 
+
+
+=== PAGE 16 ===
+86 
+Pending Collection 
+₹8.4L 
+Unbilled Work 
+₹2.1L 
+Site progress 
+Site A — Plumbing 
+82% 
+Site B — Interior 
+56% 
+Site C — Construction 
+31% 
+Illustrative values only, not actual business data. 
+11.2 Reports 
+Category 
+Reports 
+Sales 
+Enquiry conversion, quotation status, lost 
+opportunities 
+Projects 
+Work status, progress, delays, completion 
+Profitability 
+Site P&L, budget vs actual, margin 
+
+
+=== PAGE 17 ===
+Billing 
+Running bills, final bills, WIP, unbilled work 
+Collections 
+Receivables, overdue payments, cash flow 
+Workforce 
+Attendance, payroll, overtime, productivity 
+Inventory 
+Stock, transfers, returns, wastage 
+Vendors 
+Subcontract costs, payables, rate comparison 
+Expenses 
+Site expenses, overhead, imprest 
+Compliance GST, TDS, payroll statutory reports 
+Control 
+Audit, discounts, overrides, financial variances 
+11.3 Notifications 
+●​ Payment due and overdue 
+●​ Quotation expiry 
+●​ Project over budget 
+●​ Unbilled work 
+●​ Material shortages 
+●​ Unreturned tools 
+●​ Missing daily reports 
+●​ Salary payment due 
+●​ Employee document expiry 
+●​ Retention release 
+●​ Warranty and AMC renewal 
+11.4 Mobile Operations 
+Supervisor: attendance, allotment, progress, material request, expense entry and 
+measurements. 
+Owner: approvals, collections, site profitability and alerts. 
+
+
+=== PAGE 18 ===
+Storekeeper: goods receipt, material issue, return and stock count. 
+Worker: personal attendance, salary, advance balance and payslips. 
+Mobile functionality includes offline data entry, delayed photo uploads and synchronization. 
+12. System Integration, Database & Implementation 
+12.1 Universal Billing Software Integration 
+Existing engine 
+Integration 
+Core Billing 
+Customers, invoices, receipts, accounts 
+Inventory 
+Material masters, stock and suppliers 
+Daily Rate 
+Gold, silver, flowers and fluctuating prices 
+Production / Recipe Job packages, manufacturing and 
+wastage 
+Batch & Expiry 
+Paint, adhesives and chemicals 
+Lot Breakdown 
+Scrap and reclaimed materials 
+Van Management 
+Site material and workforce transportation 
+Processing 
+Workshop production linked to job orders 
+12.2 Database Groups 
+Group 
+Main entities 
+
+
+=== PAGE 19 ===
+Customer & Enquiry 
+Customers, enquiries, visits 
+Quotation 
+Quotations, lines, versions, templates 
+Work 
+Works, stages, status logs, contracts 
+Billing 
+Bills, lines, retention, credit/debit notes 
+Measurements 
+Measurement sheets and lines 
+Variations 
+Extra work requests and approvals 
+Workforce 
+Workers, rates, allotment, attendance 
+Payroll 
+Advances, loans, deductions, salary 
+runs 
+Inventory 
+Requisitions, site stock, movements 
+Tools 
+Tools, issues, returns, maintenance 
+Vendors 
+Vendor work orders, bills, payments 
+Finance 
+Receipts, expenses, cash, bank, 
+ledgers 
+Services 
+Timesheets, AMC, warranty, complaints 
+
+
+=== PAGE 20 ===
+Administration 
+Roles, permissions, approvals, audit 
+logs 
+12.3 Development Phases 
+Phas
+e 
+Scope 
+Priority 
+1 
+Worker master, allotment, attendance, basic 
+wages 
+Critical 
+2 
+Work records, expenses, receipts, site P&L 
+Critical 
+3 
+Quotation, contracts, advances, billing 
+Critical 
+4 
+Site inventory, transfers, returns, tools 
+High 
+5 
+Measurements, variations, retention 
+High 
+6 
+Subcontractors and vendor payments 
+High 
+7 
+Complete payroll, loans, statutory rules 
+High 
+8 
+Shop job order industry variants 
+Medium 
+9 
+Consultation, AMC, warranty 
+Medium 
+10 
+Advanced controls, audit, alerts, offline mobile 
+High 
+
+
+=== PAGE 21 ===
+Core permissions, transaction audit trails, balanced ledger postings and financial validation 
+should be built into the relevant phases from the beginning, rather than deferred entirely to 
+Phase 10. 
+12.4 Testing & Acceptance 
+●​ Quotation converts to contract without duplicate entry 
+●​ Billing respects contract and approved variation limits 
+●​ Worker attendance allocates correct site wage costs 
+●​ Split-day assignments calculate correctly 
+●​ Material issues, consumption and returns reconcile 
+●​ Advances adjust correctly across invoices 
+●​ Retention amounts and release dates reconcile 
+●​ Payroll deductions and net payments match 
+●​ Ledger debit and credit totals balance 
+●​ Audit logs preserve financial changes 
+●​ Financial period locks prevent unauthorized entries 
+●​ Offline records synchronize without duplication 
+●​ Site profit reconciles with recognized revenue and costs 
+●​ Receipts and outstanding balances reconcile with invoices 
+Final Module Structure 
+For software navigation and development planning, the complete system can be arranged 
+into the following 12 primary modules. 
+Application navigation 
+Compact 
+01 
+Dashboard & Analytics 
+KPIs, alerts, profit, cash flow 
+02 
+Customers & Enquiries 
+Customers, leads, surveys, visits 
+03 
+Works & Projects 
+Job orders, sites, planning, progress 
+04 
+
+
+=== PAGE 22 ===
+Quotations & Contracts 
+Estimates, approvals, milestones 
+05 
+Workforce & Attendance 
+Workers, allotment, time, productivity 
+06 
+Payroll & Salary 
+Wages, advances, loans, settlements 
+07 
+Materials & Inventory 
+Stock, requisitions, transfers, tools 
+08 
+Billing & Collections 
+RA bills, invoices, receipts, retention 
+09 
+Vendors & Subcontractors 
+Work orders, vendor bills, payments 
+10 
+Expenses & Finance 
+Petty cash, ledgers, site P&L 
+11 
+Services & AMC 
+Consultation, repair, warranty, renewal 
+12 
+Reports & Administration 
+Reports, settings, roles, audit, controls 
+
+
+=== PAGE 23 ===
+Architecture principle: All 12 modules must operate on a shared Work record and reuse the 
+existing Universal Billing Software's customers, items, inventory, accounts and billing 
+services. Industry-specific fields should be configurable rather than implemented as 
+completely separate systems. 
+This structure preserves the original specification's functional scope while grouping related 
+features into a cleaner, implementation-ready hierarchy. 
+ 
+
+

@@ -1,0 +1,447 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --erp-bg-main: #F7F7F3;
+  --erp-bg-secondary: #FFFFFF;
+  --erp-bg-sidebar: #FFFFFF;
+  --erp-bg-card: #FFFFFF;
+  --erp-bg-elevated: #F7F7F3;
+  --erp-text-primary: #202B29;
+  --erp-text-secondary: #78827F;
+  --erp-border: #E8EBE7;
+  --erp-emerald: #126F62;
+  --erp-emerald-muted: #267F73;
+  --erp-emerald-deep: #164A3F;
+  --erp-emerald-soft: rgba(18, 111, 98, 0.10);
+  --erp-emerald-border: rgba(18, 111, 98, 0.28);
+  --erp-emerald-tint: rgba(18, 111, 98, 0.05);
+  --erp-elevated-hover: rgba(247, 247, 243, 0.7);
+  --erp-chart-track: #DCE2DF;
+}
+
+html.dark {
+  color-scheme: dark;
+  --erp-bg-main: #000000;
+  --erp-bg-secondary: #09090B;
+  --erp-bg-sidebar: #050507;
+  --erp-bg-card: #111114;
+  --erp-bg-elevated: #1A1A1F;
+  --erp-text-primary: #F4F4F5;
+  --erp-text-secondary: #A1A1AA;
+  --erp-border: #27272A;
+  --erp-emerald: #36A88A;
+  --erp-emerald-muted: #267F68;
+  --erp-emerald-deep: #1D5E4D;
+  --erp-emerald-soft: rgba(54, 168, 138, 0.16);
+  --erp-emerald-border: rgba(54, 168, 138, 0.34);
+  --erp-emerald-tint: rgba(54, 168, 138, 0.08);
+  --erp-elevated-hover: rgba(39, 39, 42, 0.75);
+  --erp-chart-track: #1F1F23;
+}
+
+@layer base {
+  body {
+    background-color: var(--erp-bg-main);
+    color: var(--erp-text-primary);
+    @apply antialiased font-sans;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+/* ========================================================================== */
+/* CUSTOM SCROLLBARS (LIGHT & DARK THEMES)                                    */
+/* ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--erp-bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D5DBD6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B8C2BD;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #27272A;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Sidebar Scrollbar */
+.sidebar-scrollbar,
+aside,
+aside * {
+  scrollbar-width: thin;
+  scrollbar-color: #DCE1DD transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar,
+aside::-webkit-scrollbar,
+aside *::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track,
+aside::-webkit-scrollbar-track,
+aside *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb,
+aside::-webkit-scrollbar-thumb,
+aside *::-webkit-scrollbar-thumb {
+  background: #DCE1DD;
+  border-radius: 9999px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover,
+aside::-webkit-scrollbar-thumb:hover,
+aside *::-webkit-scrollbar-thumb:hover {
+  background: #BAC3BE;
+}
+
+html.dark .sidebar-scrollbar,
+html.dark aside,
+html.dark aside * {
+  scrollbar-color: #27272A transparent;
+}
+
+html.dark .sidebar-scrollbar::-webkit-scrollbar-thumb,
+html.dark aside::-webkit-scrollbar-thumb,
+html.dark aside *::-webkit-scrollbar-thumb {
+  background: #27272A;
+}
+
+html.dark .sidebar-scrollbar::-webkit-scrollbar-thumb:hover,
+html.dark aside::-webkit-scrollbar-thumb:hover,
+html.dark aside *::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* ========================================================================== */
+/* CENTRALIZED DARK THEME ADAPTATION FOR ALL MODULES                          */
+/* Scoped strictly to html.dark (never applied on /login)                     */
+/* ========================================================================== */
+
+/* Main & Card Surfaces */
+html.dark .bg-white,
+html.dark .bg-surface,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80,
+html.dark .bg-white\/70 {
+  background-color: var(--erp-bg-card);
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/90,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/40,
+html.dark .bg-slate-50\/30,
+html.dark .bg-surface-soft {
+  background-color: var(--erp-bg-secondary);
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-100\/60,
+html.dark .bg-slate-100\/50,
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/80,
+html.dark .bg-surface-muted {
+  background-color: var(--erp-bg-elevated);
+}
+
+/* Subtle Card & Modal Shadows */
+html.dark .shadow-card,
+html.dark .shadow-card-hover,
+html.dark .shadow-modal {
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* Hover States */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/90:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-50\/60:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-200:hover,
+html.dark .group:hover .group-hover\:bg-slate-50 {
+  background-color: var(--erp-bg-elevated);
+}
+
+/* Typography (preserving text-white on colored action buttons & dark banners) */
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: var(--erp-text-primary);
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: var(--erp-text-secondary);
+}
+
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-slate-200:hover {
+  color: var(--erp-text-primary);
+}
+
+/* Borders & Table Row Dividers */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-300 {
+  border-color: var(--erp-border);
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--erp-border);
+}
+
+/* Form Controls across all Modules */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--erp-bg-secondary);
+  border-color: var(--erp-border);
+  color: var(--erp-text-primary);
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+html.dark textarea::placeholder {
+  color: #71717A;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: var(--erp-emerald);
+  background-color: var(--erp-bg-card);
+}
+
+html.dark input:disabled,
+html.dark select:disabled,
+html.dark textarea:disabled {
+  background-color: var(--erp-bg-main);
+  color: var(--erp-text-secondary);
+}
+
+/* Primary Buttons using bg-navy-850 / bg-navy-900 -> Emerald in Dark Theme */
+html.dark .bg-navy-850,
+html.dark .bg-navy-900 {
+  background-color: var(--erp-emerald-muted);
+}
+
+html.dark .hover\:bg-navy-900:hover,
+html.dark .hover\:bg-navy-800:hover {
+  background-color: var(--erp-emerald);
+}
+
+/* Semantic Status Tints & Badges in Dark Mode */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-100\/80 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #6EE7B7;
+}
+html.dark .text-emerald-900,
+html.dark .text-emerald-950 {
+  color: #D1FAE5;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80,
+html.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+html.dark .bg-teal-50,
+html.dark .bg-teal-50\/80,
+html.dark .bg-teal-50\/70,
+html.dark .bg-teal-50\/50,
+html.dark .bg-teal-100,
+html.dark .bg-brand-50,
+html.dark .bg-brand-50\/80,
+html.dark .bg-brand-100 {
+  background-color: rgba(38, 127, 104, 0.18);
+}
+html.dark .text-teal-600,
+html.dark .text-teal-700,
+html.dark .text-teal-800,
+html.dark .text-brand-600,
+html.dark .text-brand-700 {
+  color: #5EEAD4;
+}
+html.dark .text-teal-900,
+html.dark .text-teal-950 {
+  color: #CCFBF1;
+}
+html.dark .border-teal-200,
+html.dark .border-teal-200\/80 {
+  border-color: rgba(45, 212, 191, 0.34);
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+  color: #FCD34D;
+}
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #FEF3C7;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-100,
+html.dark .bg-red-50,
+html.dark .bg-red-50\/80,
+html.dark .bg-red-100 {
+  background-color: rgba(244, 63, 94, 0.15);
+}
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: #FDA4AF;
+}
+html.dark .text-rose-900,
+html.dark .text-rose-950 {
+  color: #FFE4E6;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80,
+html.dark .border-red-200,
+html.dark .border-red-200\/80 {
+  border-color: rgba(244, 63, 94, 0.32);
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/80,
+html.dark .bg-blue-50\/70,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.15);
+}
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-blue-600 {
+  color: #93C5FD;
+}
+html.dark .text-blue-900,
+html.dark .text-blue-950 {
+  color: #DBEAFE;
+}
+html.dark .border-blue-200,
+html.dark .border-blue-200\/80 {
+  border-color: rgba(59, 130, 246, 0.32);
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-indigo-50\/70,
+html.dark .bg-indigo-50\/50,
+html.dark .bg-indigo-50\/40,
+html.dark .bg-indigo-100 {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-800 {
+  color: #C7D2FE;
+}
+html.dark .text-indigo-900,
+html.dark .text-indigo-950 {
+  color: #E0E7FF;
+}
+html.dark .border-indigo-200,
+html.dark .border-indigo-200\/80 {
+  border-color: rgba(129, 140, 248, 0.34);
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-purple-50\/90,
+html.dark .bg-purple-50\/80,
+html.dark .bg-purple-50\/70,
+html.dark .bg-purple-50\/50,
+html.dark .bg-purple-50\/30,
+html.dark .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.16);
+}
+html.dark .text-purple-600,
+html.dark .text-purple-700,
+html.dark .text-purple-800 {
+  color: #E9D5FF;
+}
+html.dark .text-purple-900,
+html.dark .text-purple-950 {
+  color: #F3E8FF;
+}
+html.dark .border-purple-200,
+html.dark .border-purple-200\/80 {
+  border-color: rgba(192, 132, 252, 0.34);
+}
+
+/* ========================================================================== */
+/* GLOBAL MODAL FORM & CONTROL CONSISTENCY (LIGHT & DARK THEMES)              */
+/* ========================================================================== */
+
+[role="dialog"] form select,
+[role="dialog"] form textarea,
+[role="dialog"] form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[role="dialog"] form select:focus,
+[role="dialog"] form textarea:focus,
+[role="dialog"] form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus {
+  outline: none;
+  border-color: var(--erp-emerald);
+  box-shadow: 0 0 0 2px var(--erp-emerald-soft);
+}
+
