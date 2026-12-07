@@ -19,7 +19,7 @@ import { ImprestFloat } from '../../types/finance';
 export const ImprestFloatView: React.FC = () => {
   const [imprest, setImprest] = useState<ImprestFloat | null>(null);
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
-  const [topUpAmount, setTopUpAmount] = useState('15000');
+  const [topUpAmount, setTopUpAmount] = useState('');
   const [referenceNo, setReferenceNo] = useState('');
   const [notes, setNotes] = useState('');
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -48,6 +48,9 @@ export const ImprestFloatView: React.FC = () => {
 
     setSuccessMsg(`Replenished ₹${amt.toLocaleString()} to supervisor float!`);
     setTimeout(() => setSuccessMsg(null), 3000);
+    setTopUpAmount('');
+    setReferenceNo('');
+    setNotes('');
     setIsTopUpOpen(false);
     loadData();
   };
@@ -80,8 +83,8 @@ export const ImprestFloatView: React.FC = () => {
           variant="primary"
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            setTopUpAmount('15000');
-            setReferenceNo(`CHQ-${Date.now().toString().slice(-4)}`);
+            setTopUpAmount('');
+            setReferenceNo('');
             setNotes('');
             setIsTopUpOpen(true);
           }}
@@ -209,6 +212,8 @@ export const ImprestFloatView: React.FC = () => {
           <Input
             label="Replenishment Amount (₹)"
             type="number"
+            min="1"
+            placeholder="Enter replenishment amount"
             required
             value={topUpAmount}
             onChange={e => setTopUpAmount(e.target.value)}

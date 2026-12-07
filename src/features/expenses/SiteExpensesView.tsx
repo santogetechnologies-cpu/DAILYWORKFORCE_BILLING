@@ -64,9 +64,9 @@ export const SiteExpensesView: React.FC = () => {
     }
   };
 
-  const [formData, setFormData] = useState({
+  const getInitialExpenseForm = () => ({
     work_id: '',
-    expense_date: new Date().toISOString().split('T')[0],
+    expense_date: '',
     category: 'material_purchase' as ExpenseCategory,
     amount: '',
     payment_source: 'petty_cash' as PaymentSource,
@@ -75,6 +75,8 @@ export const SiteExpensesView: React.FC = () => {
     description: '',
     is_billable_to_customer: false,
   });
+
+  const [formData, setFormData] = useState(() => getInitialExpenseForm());
 
   const loadData = () => {
     const list = financeService.getExpenses();
@@ -131,6 +133,7 @@ export const SiteExpensesView: React.FC = () => {
 
     setSuccessMsg(`Site expense of ₹${amt.toLocaleString()} recorded and posted to GL!`);
     setTimeout(() => setSuccessMsg(null), 3000);
+    setFormData(getInitialExpenseForm());
     handleCloseModal();
     loadData();
   };
@@ -155,17 +158,7 @@ export const SiteExpensesView: React.FC = () => {
           variant="primary"
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            setFormData({
-              work_id: works[0]?.id || '',
-              expense_date: new Date().toISOString().split('T')[0],
-              category: 'material_purchase',
-              amount: '5000',
-              payment_source: 'petty_cash',
-              vendor_name: '',
-              bill_number: '',
-              description: '',
-              is_billable_to_customer: false,
-            });
+            setFormData(getInitialExpenseForm());
             setIsAddModalOpen(true);
           }}
         >
@@ -327,10 +320,13 @@ export const SiteExpensesView: React.FC = () => {
             required
             value={formData.work_id}
             onChange={e => setFormData({ ...formData, work_id: e.target.value })}
-            options={works.map(w => ({
-              value: w.id,
-              label: `${w.work_number} - ${w.title}`,
-            }))}
+            options={[
+              { value: '', label: 'Select work / project...' },
+              ...works.map(w => ({
+                value: w.id,
+                label: `${w.work_number} - ${w.title}`,
+              })),
+            ]}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -344,6 +340,9 @@ export const SiteExpensesView: React.FC = () => {
             <Input
               label="Amount (₹)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter expense amount"
               required
               value={formData.amount}
               onChange={e => setFormData({ ...formData, amount: e.target.value })}

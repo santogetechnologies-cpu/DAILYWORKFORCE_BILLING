@@ -78,15 +78,17 @@ export const WorkforceAllotmentView: React.FC = () => {
     }
   };
 
-  const [formData, setFormData] = useState({
+  const getInitialAllotmentForm = () => ({
     worker_id: '',
     destination: 'site' as AllotmentDestination,
     work_id: '',
     duration: 'full_day' as ShiftDuration,
-    planned_hours: '8',
+    planned_hours: '',
     vehicle_or_van: '',
     allotment_notes: '',
   });
+
+  const [formData, setFormData] = useState(() => getInitialAllotmentForm());
 
   const loadData = () => {
     const allWorkers = workforceService.getWorkers();
@@ -151,6 +153,7 @@ export const WorkforceAllotmentView: React.FC = () => {
 
       setSuccessMsg('Workforce allotment assigned and confirmed!');
       setTimeout(() => setSuccessMsg(null), 3000);
+      setFormData(getInitialAllotmentForm());
       handleCloseModal();
       loadData();
     } catch (err: any) {
@@ -217,15 +220,7 @@ export const WorkforceAllotmentView: React.FC = () => {
             icon={<Plus className="w-4 h-4" />}
             onClick={() => {
               setErrorMsg(null);
-              setFormData({
-                worker_id: workers[0]?.id || '',
-                destination: 'site',
-                work_id: works[0]?.id || '',
-                duration: 'full_day',
-                planned_hours: '8',
-                vehicle_or_van: '',
-                allotment_notes: '',
-              });
+              setFormData(getInitialAllotmentForm());
               setIsAddModalOpen(true);
             }}
           >
@@ -397,10 +392,13 @@ export const WorkforceAllotmentView: React.FC = () => {
             required
             value={formData.worker_id}
             onChange={e => setFormData({ ...formData, worker_id: e.target.value })}
-            options={workers.map(w => ({
-              value: w.id,
-              label: `${w.full_name} (${w.worker_code} - ${w.trade})`,
-            }))}
+            options={[
+              { value: '', label: 'Select worker...' },
+              ...workers.map(w => ({
+                value: w.id,
+                label: `${w.full_name} (${w.worker_code} - ${w.trade})`,
+              })),
+            ]}
           />
 
           <div className="grid grid-cols-2 gap-4">
@@ -443,10 +441,13 @@ export const WorkforceAllotmentView: React.FC = () => {
               required
               value={formData.work_id}
               onChange={e => setFormData({ ...formData, work_id: e.target.value })}
-              options={works.map(wk => ({
-                value: wk.id,
-                label: `${wk.work_number} - ${wk.title} (${wk.customer_name})`,
-              }))}
+              options={[
+                { value: '', label: 'Select work / site project...' },
+                ...works.map(wk => ({
+                  value: wk.id,
+                  label: `${wk.work_number} - ${wk.title} (${wk.customer_name})`,
+                })),
+              ]}
             />
           )}
 
@@ -454,7 +455,9 @@ export const WorkforceAllotmentView: React.FC = () => {
             <Input
               label="Planned Shift Hours"
               type="number"
+              min="0"
               step="0.5"
+              placeholder="Enter shift hours"
               required
               value={formData.planned_hours}
               onChange={e => setFormData({ ...formData, planned_hours: e.target.value })}

@@ -25,9 +25,7 @@ export const MaterialRequisitionsView: React.FC = () => {
 
   // Form State
   const [selectedWorkId, setSelectedWorkId] = useState('');
-  const [requiredByDate, setRequiredByDate] = useState(
-    new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0]
-  );
+  const [requiredByDate, setRequiredByDate] = useState('');
   const [urgency, setUrgency] = useState<'low' | 'normal' | 'urgent'>('normal');
   const [notes, setNotes] = useState('');
   const [requisitionItems, setRequisitionItems] = useState<
@@ -40,9 +38,6 @@ export const MaterialRequisitionsView: React.FC = () => {
     setWorks(allWorks);
     const allItems = inventoryService.getItems();
     setItems(allItems);
-    if (allWorks.length > 0 && !selectedWorkId) {
-      setSelectedWorkId(allWorks[0].id);
-    }
   };
 
   useEffect(() => {
@@ -50,12 +45,10 @@ export const MaterialRequisitionsView: React.FC = () => {
   }, []);
 
   const handleAddItemRow = () => {
-    if (items.length > 0) {
-      setRequisitionItems([
-        ...requisitionItems,
-        { itemId: items[0].id, quantity: 10, notes: '' }
-      ]);
-    }
+    setRequisitionItems([
+      ...requisitionItems,
+      { itemId: '', quantity: 0, notes: '' }
+    ]);
   };
 
   const handleRemoveItemRow = (idx: number) => {
@@ -98,6 +91,8 @@ export const MaterialRequisitionsView: React.FC = () => {
 
     loadData();
     setIsNewModalOpen(false);
+    setSelectedWorkId('');
+    setRequiredByDate('');
     setRequisitionItems([]);
     setNotes('');
   };
@@ -253,6 +248,7 @@ export const MaterialRequisitionsView: React.FC = () => {
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               required
             >
+              <option value="">Select work project...</option>
               {works.map(w => (
                 <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
               ))}
@@ -313,8 +309,10 @@ export const MaterialRequisitionsView: React.FC = () => {
                         updated[idx].itemId = e.target.value;
                         setRequisitionItems(updated);
                       }}
+                      required
                       className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                     >
+                      <option value="">Select item...</option>
                       {items.map(it => (
                         <option key={it.id} value={it.id}>{it.name} ({it.uom})</option>
                       ))}
@@ -324,7 +322,8 @@ export const MaterialRequisitionsView: React.FC = () => {
                     <input
                       type="number"
                       min="1"
-                      value={row.quantity}
+                      required
+                      value={row.quantity || ''}
                       onChange={e => {
                         const updated = [...requisitionItems];
                         updated[idx].quantity = Number(e.target.value);

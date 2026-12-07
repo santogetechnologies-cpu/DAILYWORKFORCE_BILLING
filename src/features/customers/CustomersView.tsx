@@ -93,43 +93,47 @@ export const CustomersView: React.FC = () => {
     gstin: '',
     pan: '',
     billing_address: '',
-    city: 'Chennai',
-    state: 'Tamil Nadu',
+    city: '',
+    state: '',
     credit_limit: '',
     primary_site_name: '',
     primary_site_address: '',
+  });
+
+  const getInitialEnquiryForm = () => ({
+    customer_name: '',
+    company_name: '',
+    phone: '',
+    email: '',
+    source: 'whatsapp' as EnquirySource,
+    estimated_budget: '',
+    project_location: '',
+    requirements_summary: '',
+    assigned_to_name: '',
+    follow_up_date: '',
+  });
+
+  const getInitialSurveyForm = () => ({
+    enquiry_id: '',
+    customer_name: '',
+    phone: '',
+    site_address: '',
+    scheduled_date: '',
+    assigned_staff: '',
+    visit_charges: '',
+    is_waived: false,
+    waiver_reason: '',
+    measurements_summary: '',
+    notes: '',
   });
 
   // Form states
   const [customerForm, setCustomerForm] = useState(() => getInitialCustomerForm());
   const [creditLimitError, setCreditLimitError] = useState<string | null>(null);
 
-  const [enquiryForm, setEnquiryForm] = useState({
-    customer_name: '',
-    company_name: '',
-    phone: '',
-    email: '',
-    source: 'whatsapp' as EnquirySource,
-    estimated_budget: '500000',
-    project_location: '',
-    requirements_summary: '',
-    assigned_to_name: 'Ramesh Sundaram (Senior PM)',
-    follow_up_date: new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
-  });
+  const [enquiryForm, setEnquiryForm] = useState(() => getInitialEnquiryForm());
 
-  const [surveyForm, setSurveyForm] = useState({
-    enquiry_id: '',
-    customer_name: '',
-    phone: '',
-    site_address: '',
-    scheduled_date: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],
-    assigned_staff: 'S. Murugan (Site Engineer)',
-    visit_charges: '1500',
-    is_waived: true,
-    waiver_reason: 'Waived upon contract execution (PDF Section 2.3)',
-    measurements_summary: '',
-    notes: '',
-  });
+  const [surveyForm, setSurveyForm] = useState(() => getInitialSurveyForm());
 
   const loadData = () => {
     const activeBranchId = isSuperAdmin
@@ -258,6 +262,7 @@ export const CustomersView: React.FC = () => {
     });
 
     showNotification(`Enquiry ${newEnq.enquiry_number} logged successfully!`);
+    setEnquiryForm(getInitialEnquiryForm());
     setIsAddEnquiryOpen(false);
   };
 
@@ -292,6 +297,7 @@ export const CustomersView: React.FC = () => {
     }
 
     showNotification(`Site Survey ${newSrv.survey_number} scheduled for ${newSrv.scheduled_date}!`);
+    setSurveyForm(getInitialSurveyForm());
     setIsAddSurveyOpen(false);
   };
 
@@ -375,18 +381,7 @@ export const CustomersView: React.FC = () => {
               variant="primary"
               icon={<Plus className="w-4 h-4" />}
               onClick={() => {
-                setEnquiryForm({
-                  customer_name: '',
-                  company_name: '',
-                  phone: '',
-                  email: '',
-                  source: 'whatsapp',
-                  estimated_budget: '500000',
-                  project_location: '',
-                  requirements_summary: '',
-                  assigned_to_name: 'Ramesh Sundaram (Senior PM)',
-                  follow_up_date: new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
-                });
+                setEnquiryForm(getInitialEnquiryForm());
                 setIsAddEnquiryOpen(true);
               }}
             >
@@ -399,19 +394,7 @@ export const CustomersView: React.FC = () => {
               variant="primary"
               icon={<Compass className="w-4 h-4" />}
               onClick={() => {
-                setSurveyForm({
-                  enquiry_id: '',
-                  customer_name: '',
-                  phone: '',
-                  site_address: '',
-                  scheduled_date: new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0],
-                  assigned_staff: 'S. Murugan (Site Engineer)',
-                  visit_charges: '1500',
-                  is_waived: true,
-                  waiver_reason: 'Waived upon contract execution (PDF Section 2.3)',
-                  measurements_summary: '',
-                  notes: '',
-                });
+                setSurveyForm(getInitialSurveyForm());
                 setIsAddSurveyOpen(true);
               }}
             >
@@ -1116,6 +1099,8 @@ export const CustomersView: React.FC = () => {
             <Input
               label="Estimated Budget (₹)"
               type="number"
+              min="0"
+              placeholder="Enter estimated budget"
               required
               value={enquiryForm.estimated_budget}
               onChange={e => setEnquiryForm({ ...enquiryForm, estimated_budget: e.target.value })}
@@ -1227,6 +1212,8 @@ export const CustomersView: React.FC = () => {
               <Input
                 label="Standard Visit Charge (₹)"
                 type="number"
+                min="0"
+                placeholder="Enter visit charge"
                 value={surveyForm.visit_charges}
                 onChange={e => setSurveyForm({ ...surveyForm, visit_charges: e.target.value })}
               />

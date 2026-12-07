@@ -33,21 +33,24 @@ export const WorkDetailView: React.FC = () => {
   // Modals
   const [isStageModalOpen, setIsStageModalOpen] = useState(false);
   const [isSnagModalOpen, setIsSnagModalOpen] = useState(false);
-  const [stageFormData, setStageFormData] = useState({
+  const getInitialStageForm = () => ({
     name: '',
-    weightage_percentage: '25',
-    stage_value: '200000',
-    planned_start_date: new Date().toISOString().split('T')[0],
-    planned_end_date: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
+    weightage_percentage: '',
+    stage_value: '',
+    planned_start_date: '',
+    planned_end_date: '',
   });
 
-  const [snagFormData, setSnagFormData] = useState({
+  const getInitialSnagForm = () => ({
     title: '',
     description: '',
     location_details: '',
     priority: 'medium' as SnagItem['priority'],
-    rework_cost: '2000',
+    rework_cost: '',
   });
+
+  const [stageFormData, setStageFormData] = useState(() => getInitialStageForm());
+  const [snagFormData, setSnagFormData] = useState(() => getInitialSnagForm());
 
   const loadData = () => {
     if (!id) return;
@@ -97,6 +100,7 @@ export const WorkDetailView: React.FC = () => {
       progress_percentage: 0,
       is_completed: false,
     });
+    setStageFormData(getInitialStageForm());
     setIsStageModalOpen(false);
     loadData();
   };
@@ -112,6 +116,7 @@ export const WorkDetailView: React.FC = () => {
       status: 'open',
       rework_cost: parseFloat(snagFormData.rework_cost) || 0,
     });
+    setSnagFormData(getInitialSnagForm());
     setIsSnagModalOpen(false);
     loadData();
   };
@@ -519,6 +524,9 @@ export const WorkDetailView: React.FC = () => {
             <Input
               label="Weightage %"
               type="number"
+              min="0"
+              max="100"
+              placeholder="Enter %"
               required
               value={stageFormData.weightage_percentage}
               onChange={e =>
@@ -528,6 +536,8 @@ export const WorkDetailView: React.FC = () => {
             <Input
               label="Stage Value (₹)"
               type="number"
+              min="0"
+              placeholder="Enter stage value"
               required
               value={stageFormData.stage_value}
               onChange={e => setStageFormData({ ...stageFormData, stage_value: e.target.value })}
@@ -569,6 +579,8 @@ export const WorkDetailView: React.FC = () => {
           <Input
             label="Estimated Rework Cost (₹)"
             type="number"
+            min="0"
+            placeholder="Enter rework cost"
             value={snagFormData.rework_cost}
             onChange={e => setSnagFormData({ ...snagFormData, rework_cost: e.target.value })}
           />

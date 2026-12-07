@@ -49,68 +49,53 @@ export const ServicesDashboardView: React.FC = () => {
   // New Ticket State
   const [ticketCustomerId, setTicketCustomerId] = useState('');
   const [ticketWorkId, setTicketWorkId] = useState('');
-  const [ticketTitle, setTicketTitle] = useState('Booster Pump Pressure Switch Tripping');
+  const [ticketTitle, setTicketTitle] = useState('');
   const [serviceType, setServiceType] = useState('plumbing_leak');
   const [ticketPriority, setTicketPriority] = useState<TicketPriority>('high');
-  const [ticketIssue, setTicketIssue] = useState('Pressure drops below 2 bar, causing continuous motor cycling.');
-  const [ticketAddress, setTicketAddress] = useState('Tower B, Basement Water Plant');
-  const [ticketContact, setTicketContact] = useState('Facility Manager Ramesh (+91 94441 99881)');
+  const [ticketIssue, setTicketIssue] = useState('');
+  const [ticketAddress, setTicketAddress] = useState('');
+  const [ticketContact, setTicketContact] = useState('');
   const [ticketTechId, setTicketTechId] = useState('');
-  const [ticketDate, setTicketDate] = useState('2026-11-20');
+  const [ticketDate, setTicketDate] = useState('');
   const [isWarrantyTicket, setIsWarrantyTicket] = useState(false);
 
   // Resolve Ticket State
   const [resolutionSummary, setResolutionSummary] = useState('');
-  const [laborHours, setLaborHours] = useState(2);
+  const [laborHours, setLaborHours] = useState('');
   const [rating, setRating] = useState(5);
 
   // Spare Part State
-  const [spareName, setSpareName] = useState('Danfoss Pressure Sensor Switch 0-10 Bar');
-  const [spareQty, setSpareQty] = useState(1);
-  const [spareRate, setSpareRate] = useState(1650);
+  const [spareName, setSpareName] = useState('');
+  const [spareQty, setSpareQty] = useState('');
+  const [spareRate, setSpareRate] = useState('');
 
   // New AMC State
   const [amcCustomerId, setAMCCustomerId] = useState('');
-  const [amcTitle, setAMCTitle] = useState('Annual Hydro-Pneumatic & Plumbing Maintenance');
-  const [amcScope, setAMCScope] = useState('Quarterly comprehensive inspection of all booster pumps and risers');
-  const [amcStartDate, setAMCStartDate] = useState('2026-12-01');
-  const [amcEndDate, setAMCEndDate] = useState('2027-11-30');
+  const [amcTitle, setAMCTitle] = useState('');
+  const [amcScope, setAMCScope] = useState('');
+  const [amcStartDate, setAMCStartDate] = useState('');
+  const [amcEndDate, setAMCEndDate] = useState('');
   const [amcFrequency, setAMCFrequency] = useState<AMCFrequency>('quarterly');
-  const [amcValue, setAMCValue] = useState(48000);
-  const [amcVisitsCount, setAMCVisitsCount] = useState(4);
+  const [amcValue, setAMCValue] = useState('');
+  const [amcVisitsCount, setAMCVisitsCount] = useState('');
 
   // New Warranty Claim State
   const [warWorkId, setWarWorkId] = useState('');
   const [warCustomerId, setWarCustomerId] = useState('');
-  const [warTitle, setWarTitle] = useState('Gate Valve Packing Gland Weepage');
-  const [warDescription, setWarDescription] = useState('Slow drip from stem gland during peak flow');
+  const [warTitle, setWarTitle] = useState('');
+  const [warDescription, setWarDescription] = useState('');
   const [warRootCause, setWarRootCause] = useState<WarrantyRootCause>('material_defect');
-  const [warLabourCost, setWarLabourCost] = useState(800);
-  const [warMaterialCost, setWarMaterialCost] = useState(450);
-  const [warVendorRecoverable, setWarVendorRecoverable] = useState(true);
+  const [warLabourCost, setWarLabourCost] = useState('');
+  const [warMaterialCost, setWarMaterialCost] = useState('');
+  const [warVendorRecoverable, setWarVendorRecoverable] = useState(false);
 
   const loadData = () => {
     setTickets(servicesEngine.getServiceTickets());
     setAMCContracts(servicesEngine.getAMCContracts());
     setWarrantyClaims(servicesEngine.getWarrantyClaims());
-    const custList = worksService.getCustomers();
-    setCustomers(custList);
-    if (custList.length > 0) {
-      if (!ticketCustomerId) setTicketCustomerId(custList[0].id);
-      if (!amcCustomerId) setAMCCustomerId(custList[0].id);
-      if (!warCustomerId) setWarCustomerId(custList[0].id);
-    }
-    const worksList = worksService.getWorks();
-    setWorks(worksList);
-    if (worksList.length > 0) {
-      if (!ticketWorkId) setTicketWorkId(worksList[0].id);
-      if (!warWorkId) setWarWorkId(worksList[0].id);
-    }
-    const workerList = workforceService.getWorkers();
-    setWorkers(workerList);
-    if (workerList.length > 0 && !ticketTechId) {
-      setTicketTechId(workerList[0].id);
-    }
+    setCustomers(worksService.getCustomers());
+    setWorks(worksService.getWorks());
+    setWorkers(workforceService.getWorkers());
   };
 
   useEffect(() => {
@@ -132,6 +117,15 @@ export const ServicesDashboardView: React.FC = () => {
       scheduled_date: ticketDate,
       is_under_warranty: isWarrantyTicket,
     });
+    setTicketCustomerId('');
+    setTicketWorkId('');
+    setTicketTitle('');
+    setTicketIssue('');
+    setTicketAddress('');
+    setTicketContact('');
+    setTicketTechId('');
+    setTicketDate('');
+    setIsWarrantyTicket(false);
     setIsNewTicketOpen(false);
     loadData();
   };
@@ -141,10 +135,12 @@ export const ServicesDashboardView: React.FC = () => {
     if (!resolvingTicket) return;
     servicesEngine.resolveServiceTicket(resolvingTicket.id, {
       resolution_summary: resolutionSummary,
-      technician_labor_hours: Number(laborHours),
+      technician_labor_hours: Number(laborHours) || 0,
       customer_rating: Number(rating),
       is_under_warranty: resolvingTicket.is_under_warranty,
     });
+    setResolutionSummary('');
+    setLaborHours('');
     setResolvingTicket(null);
     loadData();
   };
@@ -154,9 +150,12 @@ export const ServicesDashboardView: React.FC = () => {
     if (!addingSparesTicket) return;
     servicesEngine.addSpareToTicket(addingSparesTicket.id, {
       item_name: spareName,
-      quantity: Number(spareQty),
-      unit_price: Number(spareRate),
+      quantity: Number(spareQty) || 0,
+      unit_price: Number(spareRate) || 0,
     });
+    setSpareName('');
+    setSpareQty('');
+    setSpareRate('');
     setAddingSparesTicket(null);
     loadData();
   };
@@ -170,9 +169,16 @@ export const ServicesDashboardView: React.FC = () => {
       start_date: amcStartDate,
       end_date: amcEndDate,
       billing_frequency: amcFrequency,
-      contract_value: Number(amcValue),
-      total_visits_included: Number(amcVisitsCount),
+      contract_value: Number(amcValue) || 0,
+      total_visits_included: Number(amcVisitsCount) || 0,
     });
+    setAMCCustomerId('');
+    setAMCTitle('');
+    setAMCScope('');
+    setAMCStartDate('');
+    setAMCEndDate('');
+    setAMCValue('');
+    setAMCVisitsCount('');
     setIsNewAMCOpen(false);
     loadData();
   };
@@ -190,12 +196,19 @@ export const ServicesDashboardView: React.FC = () => {
       defect_title: warTitle,
       defect_description: warDescription,
       root_cause: warRootCause,
-      rectification_cost_labour: Number(warLabourCost),
-      rectification_cost_material: Number(warMaterialCost),
+      rectification_cost_labour: Number(warLabourCost) || 0,
+      rectification_cost_material: Number(warMaterialCost) || 0,
       is_recoverable_from_vendor: warVendorRecoverable,
-      vendor_recovery_amount: warVendorRecoverable ? Number(warMaterialCost) : 0,
+      vendor_recovery_amount: warVendorRecoverable ? (Number(warMaterialCost) || 0) : 0,
       assigned_technician_id: ticketTechId,
     });
+    setWarWorkId('');
+    setWarCustomerId('');
+    setWarTitle('');
+    setWarDescription('');
+    setWarLabourCost('');
+    setWarMaterialCost('');
+    setWarVendorRecoverable(false);
     setIsNewWarrantyOpen(false);
     loadData();
   };
@@ -654,7 +667,9 @@ export const ServicesDashboardView: React.FC = () => {
                 className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
                 value={ticketCustomerId}
                 onChange={e => setTicketCustomerId(e.target.value)}
+                required
               >
+                <option value="">Select customer...</option>
                 {customers.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -743,6 +758,7 @@ export const ServicesDashboardView: React.FC = () => {
               </label>
               <Input
                 required
+                placeholder="Enter site location"
                 value={ticketAddress}
                 onChange={e => setTicketAddress(e.target.value)}
               />
@@ -753,6 +769,7 @@ export const ServicesDashboardView: React.FC = () => {
               </label>
               <Input
                 required
+                placeholder="Enter contact person & phone"
                 value={ticketContact}
                 onChange={e => setTicketContact(e.target.value)}
               />
@@ -768,7 +785,9 @@ export const ServicesDashboardView: React.FC = () => {
                 className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
                 value={ticketTechId}
                 onChange={e => setTicketTechId(e.target.value)}
+                required
               >
+                <option value="">Select technician...</option>
                 {workers.map(w => (
                   <option key={w.id} value={w.id}>{w.full_name} ({w.trade})</option>
                 ))}
@@ -826,9 +845,10 @@ export const ServicesDashboardView: React.FC = () => {
                 type="number"
                 step="0.5"
                 min="0.5"
+                placeholder="Enter labor hours"
                 required
                 value={laborHours}
-                onChange={e => setLaborHours(Number(e.target.value))}
+                onChange={e => setLaborHours(e.target.value)}
               />
             </div>
 
@@ -900,9 +920,10 @@ export const ServicesDashboardView: React.FC = () => {
                 <Input
                   type="number"
                   min="1"
+                  placeholder="Qty"
                   required
                   value={spareQty}
-                  onChange={e => setSpareQty(Number(e.target.value))}
+                  onChange={e => setSpareQty(e.target.value)}
                 />
               </div>
               <div>
@@ -912,16 +933,17 @@ export const ServicesDashboardView: React.FC = () => {
                 <Input
                   type="number"
                   min="0"
+                  placeholder="Enter unit price"
                   required
                   value={spareRate}
-                  onChange={e => setSpareRate(Number(e.target.value))}
+                  onChange={e => setSpareRate(e.target.value)}
                 />
               </div>
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg text-xs flex justify-between font-mono">
               <span className="text-slate-600">Total Material Addition:</span>
-              <strong className="text-slate-900">₹{(spareQty * spareRate).toLocaleString('en-IN')}</strong>
+              <strong className="text-slate-900">₹{((Number(spareQty) || 0) * (Number(spareRate) || 0)).toLocaleString('en-IN')}</strong>
             </div>
 
             <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
@@ -951,7 +973,9 @@ export const ServicesDashboardView: React.FC = () => {
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
               value={amcCustomerId}
               onChange={e => setAMCCustomerId(e.target.value)}
+              required
             >
+              <option value="">Select customer...</option>
               {customers.map(c => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -964,6 +988,7 @@ export const ServicesDashboardView: React.FC = () => {
             </label>
             <Input
               required
+              placeholder="Enter AMC contract title"
               value={amcTitle}
               onChange={e => setAMCTitle(e.target.value)}
             />
@@ -976,6 +1001,7 @@ export const ServicesDashboardView: React.FC = () => {
             <textarea
               className="w-full h-20 p-2.5 bg-white border border-slate-300 rounded-md text-sm"
               required
+              placeholder="Describe covered equipment and maintenance scope..."
               value={amcScope}
               onChange={e => setAMCScope(e.target.value)}
             />
@@ -1029,8 +1055,9 @@ export const ServicesDashboardView: React.FC = () => {
               <Input
                 type="number"
                 min="1"
+                placeholder="Visits"
                 value={amcVisitsCount}
-                onChange={e => setAMCVisitsCount(Number(e.target.value))}
+                onChange={e => setAMCVisitsCount(e.target.value)}
               />
             </div>
             <div>
@@ -1040,8 +1067,9 @@ export const ServicesDashboardView: React.FC = () => {
               <Input
                 type="number"
                 min="1000"
+                placeholder="Enter value"
                 value={amcValue}
-                onChange={e => setAMCValue(Number(e.target.value))}
+                onChange={e => setAMCValue(e.target.value)}
               />
             </div>
           </div>
@@ -1073,7 +1101,9 @@ export const ServicesDashboardView: React.FC = () => {
                 className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
                 value={warWorkId}
                 onChange={e => setWarWorkId(e.target.value)}
+                required
               >
+                <option value="">Select work project...</option>
                 {works.map(w => (
                   <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
                 ))}
@@ -1087,7 +1117,9 @@ export const ServicesDashboardView: React.FC = () => {
                 className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
                 value={warCustomerId}
                 onChange={e => setWarCustomerId(e.target.value)}
+                required
               >
+                <option value="">Select customer...</option>
                 {customers.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -1101,6 +1133,7 @@ export const ServicesDashboardView: React.FC = () => {
             </label>
             <Input
               required
+              placeholder="Enter defect title"
               value={warTitle}
               onChange={e => setWarTitle(e.target.value)}
             />
@@ -1113,6 +1146,7 @@ export const ServicesDashboardView: React.FC = () => {
             <textarea
               className="w-full h-20 p-2.5 bg-white border border-slate-300 rounded-md text-sm"
               required
+              placeholder="Describe the defect..."
               value={warDescription}
               onChange={e => setWarDescription(e.target.value)}
             />
@@ -1140,8 +1174,10 @@ export const ServicesDashboardView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
+                placeholder="Enter labour cost"
                 value={warLabourCost}
-                onChange={e => setWarLabourCost(Number(e.target.value))}
+                onChange={e => setWarLabourCost(e.target.value)}
               />
             </div>
             <div>
@@ -1150,8 +1186,10 @@ export const ServicesDashboardView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
+                placeholder="Enter material cost"
                 value={warMaterialCost}
-                onChange={e => setWarMaterialCost(Number(e.target.value))}
+                onChange={e => setWarMaterialCost(e.target.value)}
               />
             </div>
           </div>

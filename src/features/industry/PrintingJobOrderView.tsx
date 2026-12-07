@@ -25,31 +25,28 @@ export const PrintingJobOrderView: React.FC = () => {
 
   // Form State
   const [workId, setWorkId] = useState('');
-  const [productCategory, setProductCategory] = useState('Premium Product Showcase Brochure (12 Pages)');
+  const [productCategory, setProductCategory] = useState('');
   const [printMethod, setPrintMethod] = useState<PrintMethod>('offset');
-  const [quantityCopies, setQuantityCopies] = useState(3000);
+  const [quantityCopies, setQuantityCopies] = useState('');
   const [paperType, setPaperType] = useState('art_paper');
-  const [paperGsm, setPaperGsm] = useState(170);
-  const [finishedSize, setFinishedSize] = useState('8.27 x 11.69 (A4)');
-  const [openFlatSize, setOpenFlatSize] = useState('16.54 x 11.69 (A3 Spread)');
-  const [pagesCount, setPagesCount] = useState(12);
-  const [upsPerSheet, setUpsPerSheet] = useState(4);
-  const [paperRatePerSheet, setPaperRatePerSheet] = useState(3.50);
-  const [ctpPlates, setCtpPlates] = useState(12);
-  const [impressionRate, setImpressionRate] = useState(350);
+  const [paperGsm, setPaperGsm] = useState('');
+  const [finishedSize, setFinishedSize] = useState('');
+  const [openFlatSize, setOpenFlatSize] = useState('');
+  const [pagesCount, setPagesCount] = useState('');
+  const [upsPerSheet, setUpsPerSheet] = useState('');
+  const [paperRatePerSheet, setPaperRatePerSheet] = useState('');
+  const [ctpPlates, setCtpPlates] = useState('');
+  const [impressionRate, setImpressionRate] = useState('');
   const [laminationType, setLaminationType] = useState<LaminationType>('thermal_matte');
-  const [specialFinishes, setSpecialFinishes] = useState('Cover Spot UV & Gold Foil Logo');
-  const [finishingCost, setFinishingCost] = useState(3500);
+  const [specialFinishes, setSpecialFinishes] = useState('');
+  const [finishingCost, setFinishingCost] = useState('');
   const [bindingType, setBindingType] = useState<BindingType>('saddle_stitch');
-  const [packingMode, setPackingMode] = useState('kraft_wrapped_bundles');
+  const [packingMode, setPackingMode] = useState('');
 
   const loadData = () => {
     setOrders(industryService.getPrintingOrders());
     const shopWorks = worksService.getWorks();
     setWorks(shopWorks);
-    if (shopWorks.length > 0 && !workId) {
-      setWorkId(shopWorks[0].id);
-    }
   };
 
   useEffect(() => {
@@ -75,23 +72,37 @@ export const PrintingJobOrderView: React.FC = () => {
       work_id: workId,
       product_category: productCategory,
       print_method: printMethod,
-      quantity_copies: Number(quantityCopies),
+      quantity_copies: Number(quantityCopies) || 0,
       paper_type: paperType,
-      paper_gsm: Number(paperGsm),
+      paper_gsm: Number(paperGsm) || 0,
       finished_size_inches: finishedSize,
       open_flat_size_inches: openFlatSize,
-      pages_count: Number(pagesCount),
-      ups_per_sheet: Number(upsPerSheet),
-      paper_rate_per_sheet: Number(paperRatePerSheet),
-      ctp_plates_count: Number(ctpPlates),
-      impression_rate_per_thousand: Number(impressionRate),
+      pages_count: Number(pagesCount) || 1,
+      ups_per_sheet: Number(upsPerSheet) || 1,
+      paper_rate_per_sheet: Number(paperRatePerSheet) || 0,
+      ctp_plates_count: Number(ctpPlates) || 0,
+      impression_rate_per_thousand: Number(impressionRate) || 0,
       lamination_type: laminationType,
       special_finishes: specialFinishes,
-      finishing_cost: Number(finishingCost),
+      finishing_cost: Number(finishingCost) || 0,
       binding_type: bindingType,
       delivery_packing_mode: packingMode,
     });
 
+    setWorkId('');
+    setProductCategory('');
+    setQuantityCopies('');
+    setPaperGsm('');
+    setFinishedSize('');
+    setOpenFlatSize('');
+    setPagesCount('');
+    setUpsPerSheet('');
+    setPaperRatePerSheet('');
+    setCtpPlates('');
+    setImpressionRate('');
+    setSpecialFinishes('');
+    setFinishingCost('');
+    setPackingMode('');
     setIsNewModalOpen(false);
     loadData();
   };
@@ -285,7 +296,9 @@ export const PrintingJobOrderView: React.FC = () => {
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
               value={workId}
               onChange={e => setWorkId(e.target.value)}
+              required
             >
+              <option value="">Select work order...</option>
               {works.map(w => (
                 <option key={w.id} value={w.id}>
                   {w.work_number} - {w.title} ({w.customer?.name || 'Customer'})
@@ -355,8 +368,9 @@ export const PrintingJobOrderView: React.FC = () => {
                 type="number"
                 required
                 min="10"
+                placeholder="Enter copies"
                 value={quantityCopies}
-                onChange={e => setQuantityCopies(Number(e.target.value))}
+                onChange={e => setQuantityCopies(e.target.value)}
               />
             </div>
             <div>
@@ -366,8 +380,9 @@ export const PrintingJobOrderView: React.FC = () => {
               <Input
                 type="number"
                 min="1"
+                placeholder="Enter pages"
                 value={pagesCount}
-                onChange={e => setPagesCount(Number(e.target.value))}
+                onChange={e => setPagesCount(e.target.value)}
               />
             </div>
             <div>
@@ -377,8 +392,9 @@ export const PrintingJobOrderView: React.FC = () => {
               <Input
                 type="number"
                 min="1"
+                placeholder="Enter ups"
                 value={upsPerSheet}
-                onChange={e => setUpsPerSheet(Number(e.target.value))}
+                onChange={e => setUpsPerSheet(e.target.value)}
               />
             </div>
           </div>
@@ -406,8 +422,10 @@ export const PrintingJobOrderView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
+                placeholder="Enter GSM"
                 value={paperGsm}
-                onChange={e => setPaperGsm(Number(e.target.value))}
+                onChange={e => setPaperGsm(e.target.value)}
               />
             </div>
             <div>
@@ -416,9 +434,11 @@ export const PrintingJobOrderView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
                 step="0.1"
+                placeholder="Enter rate"
                 value={paperRatePerSheet}
-                onChange={e => setPaperRatePerSheet(Number(e.target.value))}
+                onChange={e => setPaperRatePerSheet(e.target.value)}
               />
             </div>
           </div>
@@ -430,8 +450,10 @@ export const PrintingJobOrderView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
+                placeholder="Enter plates"
                 value={ctpPlates}
-                onChange={e => setCtpPlates(Number(e.target.value))}
+                onChange={e => setCtpPlates(e.target.value)}
               />
             </div>
             <div>
@@ -474,8 +496,10 @@ export const PrintingJobOrderView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
+                placeholder="Enter rate"
                 value={impressionRate}
-                onChange={e => setImpressionRate(Number(e.target.value))}
+                onChange={e => setImpressionRate(e.target.value)}
               />
             </div>
             <div>
@@ -497,8 +521,10 @@ export const PrintingJobOrderView: React.FC = () => {
               </label>
               <Input
                 type="number"
+                min="0"
+                placeholder="Enter cost"
                 value={finishingCost}
-                onChange={e => setFinishingCost(Number(e.target.value))}
+                onChange={e => setFinishingCost(e.target.value)}
               />
             </div>
             <div>

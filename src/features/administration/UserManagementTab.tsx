@@ -167,8 +167,8 @@ export const UserManagementTab: React.FC = () => {
       email: '',
       phone: '',
       role: defaultRole,
-      branch_id: branches[0]?.id || '',
-      password: `Pass@${Math.floor(100000 + Math.random() * 900000)}`,
+      branch_id: '',
+      password: '',
       permissions: userService.getRolePermissions(defaultRole),
     });
     setAddError(null);
@@ -1027,10 +1027,12 @@ export const UserManagementTab: React.FC = () => {
                 Assigned Branch <span className="text-rose-500">*</span>
               </label>
               <select
+                required
                 value={addForm.branch_id}
                 onChange={e => setAddForm(prev => ({ ...prev, branch_id: e.target.value }))}
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20"
               >
+                <option value="">Select branch...</option>
                 {branches.map(b => (
                   <option key={b.id} value={b.id}>
                     {b.name} ({b.code}) — {b.city || 'Tamil Nadu'}

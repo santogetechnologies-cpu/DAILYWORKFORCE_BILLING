@@ -16,15 +16,11 @@ export const RABillCreatorView: React.FC = () => {
   const navigate = useNavigate();
   const contracts = billingService.getContracts();
 
-  const [selectedContractId, setSelectedContractId] = useState<string>(
-    contracts[0]?.id || ''
-  );
-  const [billDate, setBillDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
-  );
-  const [currentWorkDone, setCurrentWorkDone] = useState<string>('200000');
-  const [advanceRecoveryPct, setAdvanceRecoveryPct] = useState<string>('20');
-  const [retentionPct, setRetentionPct] = useState<string>('5');
+  const [selectedContractId, setSelectedContractId] = useState<string>('');
+  const [billDate, setBillDate] = useState<string>('');
+  const [currentWorkDone, setCurrentWorkDone] = useState<string>('');
+  const [advanceRecoveryPct, setAdvanceRecoveryPct] = useState<string>('');
+  const [retentionPct, setRetentionPct] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -123,10 +119,13 @@ export const RABillCreatorView: React.FC = () => {
               required
               value={selectedContractId}
               onChange={e => setSelectedContractId(e.target.value)}
-              options={contracts.map(c => ({
-                value: c.id,
-                label: `${c.contract_number} - ${c.title} (${c.customer?.company_name || c.customer?.name})`,
-              }))}
+              options={[
+                { value: '', label: 'Select contract...' },
+                ...contracts.map(c => ({
+                  value: c.id,
+                  label: `${c.contract_number} - ${c.title} (${c.customer?.company_name || c.customer?.name})`,
+                })),
+              ]}
             />
 
             <Input
@@ -169,6 +168,8 @@ export const RABillCreatorView: React.FC = () => {
           <Input
             label="Current Period Work Done Value (₹)"
             type="number"
+            min="0"
+            placeholder="Enter work done value"
             required
             value={currentWorkDone}
             onChange={e => setCurrentWorkDone(e.target.value)}
@@ -185,12 +186,18 @@ export const RABillCreatorView: React.FC = () => {
             <Input
               label="Advance Amortization %"
               type="number"
+              min="0"
+              max="100"
+              placeholder="Enter %"
               value={advanceRecoveryPct}
               onChange={e => setAdvanceRecoveryPct(e.target.value)}
             />
             <Input
               label="Retention Withheld %"
               type="number"
+              min="0"
+              max="100"
+              placeholder="Enter %"
               value={retentionPct}
               onChange={e => setRetentionPct(e.target.value)}
             />

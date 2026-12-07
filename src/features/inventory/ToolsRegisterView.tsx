@@ -35,22 +35,20 @@ export const ToolsRegisterView: React.FC = () => {
   // Tool Form
   const [toolCode, setToolCode] = useState('');
   const [toolName, setToolName] = useState('');
-  const [toolCategory, setToolCategory] = useState('Power Tools');
+  const [toolCategory, setToolCategory] = useState('');
   const [serialNumber, setSerialNumber] = useState('');
-  const [purchaseValue, setPurchaseValue] = useState(15000);
-  const [dailyRentalRate, setDailyRentalRate] = useState(350);
+  const [purchaseValue, setPurchaseValue] = useState('');
+  const [dailyRentalRate, setDailyRentalRate] = useState('');
 
   // Issue Form
   const [issueWorkerId, setIssueWorkerId] = useState('');
   const [issueWorkId, setIssueWorkId] = useState('');
-  const [expectedReturnDate, setExpectedReturnDate] = useState(
-    new Date(Date.now() + 86400000 * 7).toISOString().split('T')[0]
-  );
+  const [expectedReturnDate, setExpectedReturnDate] = useState('');
   const [issueNotes, setIssueNotes] = useState('');
 
   // Return Form
   const [returnCondition, setReturnCondition] = useState<ToolCondition>('good');
-  const [damageFee, setDamageFee] = useState(0);
+  const [damageFee, setDamageFee] = useState('');
   const [returnNotes, setReturnNotes] = useState('');
 
   const loadData = () => {
@@ -71,8 +69,8 @@ export const ToolsRegisterView: React.FC = () => {
       name: toolName,
       category: toolCategory,
       serial_number: serialNumber,
-      purchase_value: Number(purchaseValue),
-      daily_rental_rate: Number(dailyRentalRate),
+      purchase_value: Number(purchaseValue) || 0,
+      daily_rental_rate: Number(dailyRentalRate) || 0,
       current_condition: 'brand_new',
       is_available: true
     });
@@ -81,6 +79,10 @@ export const ToolsRegisterView: React.FC = () => {
     setIsNewToolModalOpen(false);
     setToolCode('');
     setToolName('');
+    setToolCategory('');
+    setSerialNumber('');
+    setPurchaseValue('');
+    setDailyRentalRate('');
   };
 
   const handleIssueTool = (e: React.FormEvent) => {
@@ -99,6 +101,9 @@ export const ToolsRegisterView: React.FC = () => {
     loadData();
     setIsIssueModalOpen(false);
     setSelectedToolId('');
+    setIssueWorkerId('');
+    setIssueWorkId('');
+    setExpectedReturnDate('');
     setIssueNotes('');
   };
 
@@ -109,7 +114,7 @@ export const ToolsRegisterView: React.FC = () => {
     inventoryService.returnTool(
       selectedAssignmentId,
       returnCondition,
-      Number(damageFee),
+      Number(damageFee) || 0,
       'Quality Inspector',
       returnNotes
     );
@@ -117,7 +122,7 @@ export const ToolsRegisterView: React.FC = () => {
     loadData();
     setIsReturnModalOpen(false);
     setSelectedAssignmentId('');
-    setDamageFee(0);
+    setDamageFee('');
     setReturnNotes('');
   };
 
@@ -281,8 +286,10 @@ export const ToolsRegisterView: React.FC = () => {
               <select
                 value={toolCategory}
                 onChange={e => setToolCategory(e.target.value)}
+                required
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               >
+                <option value="">Select category...</option>
                 <option value="Power Tools">Power Tools (Drills, Grinders)</option>
                 <option value="Piping Machinery">Piping Machinery (Threading, Cutters)</option>
                 <option value="Measurement Instruments">Measurement Instruments (Lasers, Levels)</option>
@@ -310,15 +317,19 @@ export const ToolsRegisterView: React.FC = () => {
             <Input
               label="Purchase Value (₹)"
               type="number"
+              min="0"
+              placeholder="Enter purchase value"
               value={purchaseValue}
-              onChange={e => setPurchaseValue(Number(e.target.value))}
+              onChange={e => setPurchaseValue(e.target.value)}
               required
             />
             <Input
               label="Daily Rental Rate (₹)"
               type="number"
+              min="0"
+              placeholder="Enter daily rate"
               value={dailyRentalRate}
-              onChange={e => setDailyRentalRate(Number(e.target.value))}
+              onChange={e => setDailyRentalRate(e.target.value)}
               required
             />
           </div>
@@ -426,6 +437,7 @@ export const ToolsRegisterView: React.FC = () => {
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               required
             >
+              <option value="">Select deployment...</option>
               {activeAssignments.map(a => (
                 <option key={a.id} value={a.id}>
                   {a.tool_code} - {a.tool_name} (Issued: {a.issued_date})
@@ -452,8 +464,10 @@ export const ToolsRegisterView: React.FC = () => {
             <Input
               label="Damage Recovery Fee (₹)"
               type="number"
+              min="0"
+              placeholder="Enter fee (0 if none)"
               value={damageFee}
-              onChange={e => setDamageFee(Number(e.target.value))}
+              onChange={e => setDamageFee(e.target.value)}
             />
           </div>
 

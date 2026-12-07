@@ -26,15 +26,17 @@ export const WorkerAdvancesView: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
+  const getInitialAdvanceForm = () => ({
     worker_id: '',
-    advance_date: new Date().toISOString().split('T')[0],
+    advance_date: '',
     amount: '',
     payment_mode: 'upi' as 'cash' | 'upi' | 'bank_transfer',
     reference_number: '',
     reason: '',
     monthly_deduction_amount: '',
   });
+
+  const [formData, setFormData] = useState(() => getInitialAdvanceForm());
 
   const loadData = () => {
     const list = workforceService.getAdvances();
@@ -77,6 +79,7 @@ export const WorkerAdvancesView: React.FC = () => {
 
     setSuccessMsg(`Advance of ₹${amt.toLocaleString()} recorded successfully!`);
     setTimeout(() => setSuccessMsg(null), 3000);
+    setFormData(getInitialAdvanceForm());
     setIsAddModalOpen(false);
     loadData();
   };
@@ -114,15 +117,7 @@ export const WorkerAdvancesView: React.FC = () => {
           variant="primary"
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            setFormData({
-              worker_id: workers[0]?.id || '',
-              advance_date: new Date().toISOString().split('T')[0],
-              amount: '3000',
-              payment_mode: 'upi',
-              reference_number: '',
-              reason: '',
-              monthly_deduction_amount: '1500',
-            });
+            setFormData(getInitialAdvanceForm());
             setIsAddModalOpen(true);
           }}
         >
@@ -267,10 +262,13 @@ export const WorkerAdvancesView: React.FC = () => {
             required
             value={formData.worker_id}
             onChange={e => setFormData({ ...formData, worker_id: e.target.value })}
-            options={workers.map(w => ({
-              value: w.id,
-              label: `${w.full_name} (${w.worker_code} - ${w.trade})`,
-            }))}
+            options={[
+              { value: '', label: 'Select worker...' },
+              ...workers.map(w => ({
+                value: w.id,
+                label: `${w.full_name} (${w.worker_code} - ${w.trade})`,
+              })),
+            ]}
           />
 
           <div className="grid grid-cols-2 gap-4">
@@ -284,6 +282,8 @@ export const WorkerAdvancesView: React.FC = () => {
             <Input
               label="Advance Amount (₹)"
               type="number"
+              min="1"
+              placeholder="Enter advance amount"
               required
               value={formData.amount}
               onChange={e => setFormData({ ...formData, amount: e.target.value })}

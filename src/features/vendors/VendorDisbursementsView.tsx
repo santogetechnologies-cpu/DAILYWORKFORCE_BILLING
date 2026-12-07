@@ -23,10 +23,10 @@ export const VendorDisbursementsView: React.FC = () => {
 
   // Form State
   const [billId, setBillId] = useState('');
-  const [amount, setAmount] = useState(43500);
+  const [amount, setAmount] = useState('');
   const [paymentMode, setPaymentMode] = useState<'bank_transfer' | 'cheque' | 'upi' | 'cash'>('bank_transfer');
-  const [utr, setUtr] = useState('HDFCN26322991823');
-  const [bankAccount, setBankAccount] = useState('HDFC Bank Current A/c - 502000889911');
+  const [utr, setUtr] = useState('');
+  const [bankAccount, setBankAccount] = useState('');
   const [notes, setNotes] = useState('');
 
   const loadData = () => {
@@ -35,11 +35,6 @@ export const VendorDisbursementsView: React.FC = () => {
     setBills(allBills);
     const allVendors = vendorService.getVendors();
     setVendors(allVendors);
-
-    if (allBills.length > 0 && !billId) {
-      setBillId(allBills[0].id);
-      setAmount(allBills[0].balance_due);
-    }
   };
 
   useEffect(() => {
@@ -57,7 +52,7 @@ export const VendorDisbursementsView: React.FC = () => {
     try {
       vendorService.executeVendorPayment({
         bill_id: billId,
-        amount: Number(amount),
+        amount: Number(amount) || 0,
         payment_mode: paymentMode,
         reference_or_utr: utr,
         bank_account_debited: bankAccount,
@@ -66,6 +61,10 @@ export const VendorDisbursementsView: React.FC = () => {
 
       loadData();
       setIsNewModalOpen(false);
+      setBillId('');
+      setAmount('');
+      setUtr('');
+      setBankAccount('');
       setNotes('');
     } catch (err: any) {
       setErrorMessage(err.message || 'Payment execution failed');
@@ -99,10 +98,11 @@ export const VendorDisbursementsView: React.FC = () => {
           variant="primary" 
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            if (bills.length > 0) {
-              setBillId(bills[0].id);
-              setAmount(bills[0].balance_due);
-            }
+            setBillId('');
+            setAmount('');
+            setUtr('');
+            setBankAccount('');
+            setNotes('');
             setIsNewModalOpen(true);
           }}
         >
@@ -225,15 +225,11 @@ export const VendorDisbursementsView: React.FC = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">Select Approved Bill to Pay</label>
             <select
               value={billId}
-              onChange={e => {
-                const bId = e.target.value;
-                setBillId(bId);
-                const b = bills.find(item => item.id === bId);
-                if (b) setAmount(b.balance_due);
-              }}
+              onChange={e => setBillId(e.target.value)}
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               required
             >
+              <option value="">Select approved bill...</option>
               {bills.map(b => (
                 <option key={b.id} value={b.id}>
                   {b.bill_number} - {b.vendor_name} (Balance Due: ₹{b.balance_due.toLocaleString('en-IN')})
@@ -259,8 +255,11 @@ export const VendorDisbursementsView: React.FC = () => {
             <Input
               label="Disbursement Amount (₹)"
               type="number"
+              min="1"
+              step="any"
+              placeholder="Enter amount"
               value={amount}
-              onChange={e => setAmount(Number(e.target.value))}
+              onChange={e => setAmount(e.target.value)}
               required
             />
             <div>
@@ -288,6 +287,7 @@ export const VendorDisbursementsView: React.FC = () => {
             />
             <Input
               label="Bank Account Debited"
+              placeholder="Enter bank account details"
               value={bankAccount}
               onChange={e => setBankAccount(e.target.value)}
               required

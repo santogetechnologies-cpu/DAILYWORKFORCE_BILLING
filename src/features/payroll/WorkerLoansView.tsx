@@ -31,19 +31,16 @@ export const WorkerLoansView: React.FC = () => {
 
   // New Loan Form State
   const [workerId, setWorkerId] = useState('');
-  const [principalAmount, setPrincipalAmount] = useState(25000);
-  const [tenureMonths, setTenureMonths] = useState(10);
-  const [interestRate, setInterestRate] = useState(0);
-  const [purpose, setPurpose] = useState('Tool Kit Purchase & Medical Support');
+  const [principalAmount, setPrincipalAmount] = useState('');
+  const [tenureMonths, setTenureMonths] = useState('');
+  const [interestRate, setInterestRate] = useState('');
+  const [purpose, setPurpose] = useState('');
   const [paymentMode, setPaymentMode] = useState<'bank_transfer' | 'cheque' | 'cash' | 'upi'>('bank_transfer');
 
   const loadData = () => {
     setLoans(payrollService.getLoans());
     const allWorkers = workforceService.getWorkers();
     setWorkers(allWorkers);
-    if (allWorkers.length > 0 && !workerId) {
-      setWorkerId(allWorkers[0].id);
-    }
   };
 
   useEffect(() => {
@@ -54,13 +51,18 @@ export const WorkerLoansView: React.FC = () => {
     e.preventDefault();
     payrollService.createLoan({
       worker_id: workerId,
-      principal_amount: Number(principalAmount),
-      tenure_months: Number(tenureMonths),
-      interest_rate_annual: Number(interestRate),
+      principal_amount: Number(principalAmount) || 0,
+      tenure_months: Number(tenureMonths) || 1,
+      interest_rate_annual: Number(interestRate) || 0,
       purpose,
       payment_mode: paymentMode,
     });
 
+    setWorkerId('');
+    setPrincipalAmount('');
+    setTenureMonths('');
+    setInterestRate('');
+    setPurpose('');
     setIsNewModalOpen(false);
     loadData();
   };
@@ -262,7 +264,9 @@ export const WorkerLoansView: React.FC = () => {
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
               value={workerId}
               onChange={e => setWorkerId(e.target.value)}
+              required
             >
+              <option value="">Select worker...</option>
               {workers.map(w => (
                 <option key={w.id} value={w.id}>
                   {w.full_name} ({w.worker_code} - {w.trade}) [Daily Wage: ₹{w.base_daily_wage}]
@@ -281,8 +285,9 @@ export const WorkerLoansView: React.FC = () => {
                 required
                 min="1000"
                 step="500"
+                placeholder="Enter principal amount"
                 value={principalAmount}
-                onChange={e => setPrincipalAmount(Number(e.target.value))}
+                onChange={e => setPrincipalAmount(e.target.value)}
               />
             </div>
             <div>
@@ -294,8 +299,9 @@ export const WorkerLoansView: React.FC = () => {
                 required
                 min="1"
                 max="60"
+                placeholder="Enter months"
                 value={tenureMonths}
-                onChange={e => setTenureMonths(Number(e.target.value))}
+                onChange={e => setTenureMonths(e.target.value)}
               />
             </div>
           </div>
@@ -309,8 +315,9 @@ export const WorkerLoansView: React.FC = () => {
                 type="number"
                 min="0"
                 step="0.5"
+                placeholder="Enter rate %"
                 value={interestRate}
-                onChange={e => setInterestRate(Number(e.target.value))}
+                onChange={e => setInterestRate(e.target.value)}
               />
             </div>
             <div>
@@ -346,7 +353,7 @@ export const WorkerLoansView: React.FC = () => {
             <div className="flex justify-between text-slate-600">
               <span>Computed Monthly EMI:</span>
               <strong className="text-slate-900 font-mono text-sm">
-                ₹{tenureMonths > 0 ? Math.round(principalAmount / tenureMonths).toLocaleString('en-IN') : 0} / month
+                ₹{(Number(tenureMonths) || 0) > 0 ? Math.round((Number(principalAmount) || 0) / (Number(tenureMonths) || 1)).toLocaleString('en-IN') : 0} / month
               </strong>
             </div>
             <p className="text-[11px] text-slate-500">

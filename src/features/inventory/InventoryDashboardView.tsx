@@ -28,12 +28,12 @@ export const InventoryDashboardView: React.FC = () => {
   const [itemCode, setItemCode] = useState('');
   const [itemName, setItemName] = useState('');
   const [category, setCategory] = useState<ItemCategory>('pipes_fittings');
-  const [uom, setUom] = useState('Nos');
-  const [purchaseRate, setPurchaseRate] = useState(100);
-  const [sellingRate, setSellingRate] = useState(150);
+  const [uom, setUom] = useState('');
+  const [purchaseRate, setPurchaseRate] = useState('');
+  const [sellingRate, setSellingRate] = useState('');
   const [hsnCode, setHsnCode] = useState('');
-  const [standardWastage, setStandardWastage] = useState(5);
-  const [initialQty, setInitialQty] = useState(50);
+  const [standardWastage, setStandardWastage] = useState('');
+  const [initialQty, setInitialQty] = useState('');
 
   const loadData = () => {
     setItems(inventoryService.getItems());
@@ -57,28 +57,32 @@ export const InventoryDashboardView: React.FC = () => {
       name: itemName,
       category,
       uom,
-      purchase_rate: Number(purchaseRate),
-      selling_rate: Number(sellingRate),
+      purchase_rate: Number(purchaseRate) || 0,
+      selling_rate: Number(sellingRate) || 0,
       gst_rate_pct: 18,
       hsn_code: hsnCode,
-      standard_wastage_pct: Number(standardWastage),
+      standard_wastage_pct: Number(standardWastage) || 0,
       is_billable: true,
       is_active: true
     });
 
     // Seed initial balance in main godown
     const mainGodown = locations.find(l => l.location_type === 'main_godown');
-    if (mainGodown && initialQty > 0) {
-      inventoryService.updateStockBalance(createdItem.id, mainGodown.id, initialQty, 10);
+    const qtyNum = Number(initialQty) || 0;
+    if (mainGodown && qtyNum > 0) {
+      inventoryService.updateStockBalance(createdItem.id, mainGodown.id, qtyNum, 10);
     }
 
     loadData();
     setIsNewItemModalOpen(false);
     setItemCode('');
     setItemName('');
-    setPurchaseRate(100);
-    setSellingRate(150);
-    setInitialQty(50);
+    setUom('');
+    setPurchaseRate('');
+    setSellingRate('');
+    setHsnCode('');
+    setStandardWastage('');
+    setInitialQty('');
   };
 
   const filteredBalances = balances.filter(b => {
@@ -360,15 +364,21 @@ export const InventoryDashboardView: React.FC = () => {
             <Input
               label="Purchase Rate (₹)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter purchase rate"
               value={purchaseRate}
-              onChange={e => setPurchaseRate(Number(e.target.value))}
+              onChange={e => setPurchaseRate(e.target.value)}
               required
             />
             <Input
               label="Selling Rate (₹)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter selling rate"
               value={sellingRate}
-              onChange={e => setSellingRate(Number(e.target.value))}
+              onChange={e => setSellingRate(e.target.value)}
               required
             />
           </div>
@@ -383,8 +393,11 @@ export const InventoryDashboardView: React.FC = () => {
             <Input
               label="Standard Wastage Allowance (%)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter wastage %"
               value={standardWastage}
-              onChange={e => setStandardWastage(Number(e.target.value))}
+              onChange={e => setStandardWastage(e.target.value)}
               required
             />
           </div>

@@ -30,21 +30,18 @@ export const HandoverCertificatesView: React.FC = () => {
 
   // Form State: New Handover
   const [workId, setWorkId] = useState('');
-  const [handoverDate, setHandoverDate] = useState(new Date().toISOString().split('T')[0]);
-  const [warrantyMonths, setWarrantyMonths] = useState(12);
+  const [handoverDate, setHandoverDate] = useState('');
+  const [warrantyMonths, setWarrantyMonths] = useState('');
   const [notes, setNotes] = useState('');
 
   // Form State: Sign-off
-  const [customerSignoff, setCustomerSignoff] = useState('Rajesh Mehta (VP Infrastructure)');
-  const [contractorSignoff, setContractorSignoff] = useState('Aswin (Lead Project Director)');
+  const [customerSignoff, setCustomerSignoff] = useState('');
+  const [contractorSignoff, setContractorSignoff] = useState('');
 
   const loadData = () => {
     setHandovers(measurementsService.getHandovers());
     const allWorks = worksService.getWorks();
     setWorks(allWorks);
-    if (allWorks.length > 0 && !workId) {
-      setWorkId(allWorks[0].id);
-    }
   };
 
   useEffect(() => {
@@ -59,7 +56,7 @@ export const HandoverCertificatesView: React.FC = () => {
     const nextNumber = `HND-2026-${(handovers.length + 1).toString().padStart(3, '0')}`;
     const startDate = handoverDate;
     const end = new Date(handoverDate);
-    end.setMonth(end.getMonth() + warrantyMonths);
+    end.setMonth(end.getMonth() + (Number(warrantyMonths) || 0));
     const endDate = end.toISOString().split('T')[0];
 
     const snags = work.snags || [];
@@ -81,6 +78,9 @@ export const HandoverCertificatesView: React.FC = () => {
 
     loadData();
     setIsNewModalOpen(false);
+    setWorkId('');
+    setHandoverDate('');
+    setWarrantyMonths('');
     setNotes('');
   };
 
@@ -98,6 +98,8 @@ export const HandoverCertificatesView: React.FC = () => {
       loadData();
       setIsSignModalOpen(false);
       setSelectedHndId('');
+      setCustomerSignoff('');
+      setContractorSignoff('');
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to sign handover certificate');
     }
@@ -279,6 +281,7 @@ export const HandoverCertificatesView: React.FC = () => {
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               required
             >
+              <option value="">Select work project...</option>
               {works.map(w => (
                 <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
               ))}
@@ -296,8 +299,10 @@ export const HandoverCertificatesView: React.FC = () => {
             <Input
               label="Warranty Period (Months)"
               type="number"
+              min="0"
+              placeholder="Enter warranty months"
               value={warrantyMonths}
-              onChange={e => setWarrantyMonths(Number(e.target.value))}
+              onChange={e => setWarrantyMonths(e.target.value)}
               required
             />
           </div>
@@ -333,6 +338,7 @@ export const HandoverCertificatesView: React.FC = () => {
 
           <Input
             label="Customer Authorized Representative"
+            placeholder="Enter customer signatory name"
             value={customerSignoff}
             onChange={e => setCustomerSignoff(e.target.value)}
             required
@@ -340,6 +346,7 @@ export const HandoverCertificatesView: React.FC = () => {
 
           <Input
             label="Contractor Lead Director / Signatory"
+            placeholder="Enter contractor signatory name"
             value={contractorSignoff}
             onChange={e => setContractorSignoff(e.target.value)}
             required

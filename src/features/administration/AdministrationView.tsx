@@ -61,17 +61,17 @@ export const AdministrationView: React.FC = () => {
   const [selectedLock, setSelectedLock] = useState<FinancialPeriodLock | null>(null);
   const [lockActionType, setLockActionType] = useState<'LOCK' | 'UNLOCK'>('LOCK');
   const [lockReason, setLockReason] = useState('');
-  const [performerName, setPerformerName] = useState('Chief Financial Officer (Admin)');
+  const [performerName, setPerformerName] = useState('');
 
   // New Fiscal Period Modal State
   const [isNewPeriodModalOpen, setIsNewPeriodModalOpen] = useState(false);
-  const [newFiscalYear, setNewFiscalYear] = useState('FY2026-27');
-  const [newPeriodName, setNewPeriodName] = useState('October 2026 (Q3)');
-  const [newStartDate, setNewStartDate] = useState('2026-10-01');
-  const [newEndDate, setNewEndDate] = useState('2026-10-31');
+  const [newFiscalYear, setNewFiscalYear] = useState('');
+  const [newPeriodName, setNewPeriodName] = useState('');
+  const [newStartDate, setNewStartDate] = useState('');
+  const [newEndDate, setNewEndDate] = useState('');
 
   // Lock Testing Simulation
-  const [testDate, setTestDate] = useState('2026-09-15');
+  const [testDate, setTestDate] = useState('');
   const [testResult, setTestResult] = useState<{ isLocked: boolean; periodName?: string } | null>(null);
 
   // Numbering Series Edit Modal State
@@ -97,7 +97,7 @@ export const AdministrationView: React.FC = () => {
   const handleOpenLockModal = (lock: FinancialPeriodLock, action: 'LOCK' | 'UNLOCK') => {
     setSelectedLock(lock);
     setLockActionType(action);
-    setLockReason(action === 'LOCK' ? 'Monthly accounts finalized and GST return filed.' : 'Authorised supervisor adjustment.');
+    setLockReason('');
     setIsLockModalOpen(true);
   };
 
@@ -111,6 +111,8 @@ export const AdministrationView: React.FC = () => {
         performerName
       );
       reloadData();
+      setLockReason('');
+      setPerformerName('');
       setIsLockModalOpen(false);
     } catch (err: any) {
       alert(err.message);
@@ -127,10 +129,15 @@ export const AdministrationView: React.FC = () => {
       is_locked: false,
     });
     reloadData();
+    setNewFiscalYear('');
+    setNewPeriodName('');
+    setNewStartDate('');
+    setNewEndDate('');
     setIsNewPeriodModalOpen(false);
   };
 
   const handleRunLockTest = () => {
+    if (!testDate) return;
     const res = adminService.isDateInLockedPeriod(testDate);
     setTestResult(res);
   };

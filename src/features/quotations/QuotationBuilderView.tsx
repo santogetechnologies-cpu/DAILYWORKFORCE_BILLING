@@ -24,66 +24,35 @@ export const QuotationBuilderView: React.FC = () => {
 
   const [headerData, setHeaderData] = useState({
     title: '',
-    customer_id: customers[0]?.id || '',
-    work_id: works[0]?.id || '',
+    customer_id: '',
+    work_id: '',
     pricing_type: 'trade_wise' as 'room_wise' | 'area_wise' | 'trade_wise' | 'material_labour',
-    target_profit_margin_pct: '25',
-    wastage_allowance_pct: '5',
-    contingency_pct: '3',
-    discount_pct: '0',
-    valid_days: '30',
+    target_profit_margin_pct: '',
+    wastage_allowance_pct: '',
+    contingency_pct: '',
+    discount_pct: '',
+    valid_days: '',
     scope_summary: '',
   });
 
-  const [items, setItems] = useState<Omit<QuotationItem, 'id'>[]>([
-    {
-      item_type: 'material',
-      description: 'Concealed CPVC pipes & fitting elbows',
-      area_or_room: 'Bathroom Risers',
-      trade: 'plumbing',
-      quantity: 50,
-      uom: 'Nos',
-      unit_cost: 400.0,
-      wastage_pct: 5.0,
-      unit_price: 600.0,
-      total_price: 30000.0,
-      gst_rate_pct: 18.0,
-      gst_amount: 5400.0,
-      is_optional: false,
-    },
-    {
-      item_type: 'labour',
-      description: 'Plumbing technician site installation charges',
-      area_or_room: 'All bathrooms',
-      trade: 'plumbing',
-      quantity: 15,
-      uom: 'Days',
-      unit_cost: 1100.0,
-      wastage_pct: 0.0,
-      unit_price: 1800.0,
-      total_price: 27000.0,
-      gst_rate_pct: 18.0,
-      gst_amount: 4860.0,
-      is_optional: false,
-    },
-  ]);
+  const [items, setItems] = useState<Omit<QuotationItem, 'id'>[]>([]);
 
   const handleAddItem = () => {
     setItems([
       ...items,
       {
         item_type: 'material',
-        description: 'New item specification',
-        area_or_room: 'Main Area',
-        trade: 'general',
-        quantity: 10,
-        uom: 'Nos',
-        unit_cost: 500.0,
-        wastage_pct: 5.0,
-        unit_price: 750.0,
-        total_price: 7500.0,
+        description: '',
+        area_or_room: '',
+        trade: '',
+        quantity: 0,
+        uom: '',
+        unit_cost: 0,
+        wastage_pct: 0,
+        unit_price: 0,
+        total_price: 0,
         gst_rate_pct: 18.0,
-        gst_amount: 1350.0,
+        gst_amount: 0,
         is_optional: false,
       },
     ]);
@@ -100,7 +69,7 @@ export const QuotationBuilderView: React.FC = () => {
     // Auto-recalculate line total
     const qty = parseFloat(item.quantity as any) || 0;
     const cost = parseFloat(item.unit_cost as any) || 0;
-    const marginFrac = (parseFloat(headerData.target_profit_margin_pct) || 25) / 100.0;
+    const marginFrac = (parseFloat(headerData.target_profit_margin_pct) || 0) / 100.0;
     const wastageFrac = (parseFloat(item.wastage_pct as any) || 0) / 100.0;
     
     // Selling price per unit
@@ -128,7 +97,7 @@ export const QuotationBuilderView: React.FC = () => {
   const contingencyPct = parseFloat(headerData.contingency_pct) || 0;
   const contingencyAmount = Math.round(directCostSubtotal * (contingencyPct / 100.0));
 
-  const targetMarginPct = parseFloat(headerData.target_profit_margin_pct) || 25;
+  const targetMarginPct = parseFloat(headerData.target_profit_margin_pct) || 0;
   const totalCostBasis = directCostSubtotal + wastageAmount + contingencyAmount;
   const baseSellingPrice =
     targetMarginPct < 100
@@ -174,7 +143,7 @@ export const QuotationBuilderView: React.FC = () => {
         sgst_amount: Math.round(gstAmount / 2),
         igst_amount: 0.0,
         grand_total: grandTotal,
-        valid_until: new Date(Date.now() + parseInt(headerData.valid_days) * 86400000)
+        valid_until: new Date(Date.now() + (parseInt(headerData.valid_days, 10) || 30) * 86400000)
           .toISOString()
           .split('T')[0],
         status: discountPct > 5.0 ? 'pending_approval' : 'draft',
@@ -218,10 +187,13 @@ export const QuotationBuilderView: React.FC = () => {
               required
               value={headerData.customer_id}
               onChange={e => setHeaderData({ ...headerData, customer_id: e.target.value })}
-              options={customers.map(c => ({
-                value: c.id,
-                label: `${c.company_name || c.name} (${c.customer_code})`,
-              }))}
+              options={[
+                { value: '', label: 'Select customer...' },
+                ...customers.map(c => ({
+                  value: c.id,
+                  label: `${c.company_name || c.name} (${c.customer_code})`,
+                })),
+              ]}
             />
           </div>
 
@@ -230,10 +202,13 @@ export const QuotationBuilderView: React.FC = () => {
               label="Associated Work Order"
               value={headerData.work_id}
               onChange={e => setHeaderData({ ...headerData, work_id: e.target.value })}
-              options={works.map(w => ({
-                value: w.id,
-                label: `${w.work_number} - ${w.title}`,
-              }))}
+              options={[
+                { value: '', label: 'Select work order...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
             />
 
             <Select
@@ -253,6 +228,9 @@ export const QuotationBuilderView: React.FC = () => {
             <Input
               label="Target Profit Margin %"
               type="number"
+              min="0"
+              max="99"
+              placeholder="Enter target margin %"
               value={headerData.target_profit_margin_pct}
               onChange={e =>
                 setHeaderData({ ...headerData, target_profit_margin_pct: e.target.value })

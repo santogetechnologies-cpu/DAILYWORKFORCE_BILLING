@@ -64,20 +64,22 @@ export const WorksListView: React.FC = () => {
     }
   };
 
-  const [formData, setFormData] = useState({
+  const getInitialWorkForm = () => ({
     title: '',
     work_number: '',
     customer_id: '',
     work_mode: 'site_project' as WorkMode,
     industry_type: 'Construction',
-    contract_value: '500000',
-    estimated_value: '450000',
-    start_date: new Date().toISOString().split('T')[0],
-    target_completion_date: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
+    contract_value: '',
+    estimated_value: '',
+    start_date: '',
+    target_completion_date: '',
     scope_description: '',
     priority: 'medium' as WorkRecord['priority'],
     billing_method: 'milestone' as WorkRecord['billing_method'],
   });
+
+  const [formData, setFormData] = useState(() => getInitialWorkForm());
 
   const loadData = () => {
     const list = worksService.getWorks();
@@ -137,6 +139,7 @@ export const WorksListView: React.FC = () => {
 
     setSuccessMsg(`Work Order ${newWork.work_number} registered successfully!`);
     setTimeout(() => setSuccessMsg(null), 3000);
+    setFormData(getInitialWorkForm());
     handleCloseModal();
     loadData();
   };
@@ -184,22 +187,7 @@ export const WorksListView: React.FC = () => {
           variant="primary"
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            setFormData({
-              title: '',
-              work_number: `WO-2026-00${works.length + 1}`,
-              customer_id: customers[0]?.id || '',
-              work_mode: 'site_project',
-              industry_type: 'Plumbing',
-              contract_value: '500000',
-              estimated_value: '450000',
-              start_date: new Date().toISOString().split('T')[0],
-              target_completion_date: new Date(Date.now() + 30 * 86400000)
-                .toISOString()
-                .split('T')[0],
-              scope_description: '',
-              priority: 'medium',
-              billing_method: 'milestone',
-            });
+            setFormData(getInitialWorkForm());
             setIsAddModalOpen(true);
           }}
         >
@@ -413,6 +401,7 @@ export const WorksListView: React.FC = () => {
             <Input
               label="Work Order Number"
               required
+              placeholder="e.g. WO-2026-001"
               value={formData.work_number}
               onChange={e => setFormData({ ...formData, work_number: e.target.value })}
             />
@@ -424,10 +413,13 @@ export const WorksListView: React.FC = () => {
               required
               value={formData.customer_id}
               onChange={e => setFormData({ ...formData, customer_id: e.target.value })}
-              options={customers.map(c => ({
-                value: c.id,
-                label: `${c.company_name || c.name} (${c.customer_code})`,
-              }))}
+              options={[
+                { value: '', label: 'Select customer...' },
+                ...customers.map(c => ({
+                  value: c.id,
+                  label: `${c.company_name || c.name} (${c.customer_code})`,
+                })),
+              ]}
             />
 
             <Select
@@ -466,6 +458,8 @@ export const WorksListView: React.FC = () => {
             <Input
               label="Agreed Contract Value (₹)"
               type="number"
+              min="0"
+              placeholder="Enter contract value"
               required
               value={formData.contract_value}
               onChange={e => setFormData({ ...formData, contract_value: e.target.value })}
@@ -473,6 +467,8 @@ export const WorksListView: React.FC = () => {
             <Input
               label="Estimated Direct Budget (₹)"
               type="number"
+              min="0"
+              placeholder="Enter estimated budget"
               value={formData.estimated_value}
               onChange={e => setFormData({ ...formData, estimated_value: e.target.value })}
             />

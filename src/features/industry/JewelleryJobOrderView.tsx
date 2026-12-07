@@ -29,31 +29,25 @@ export const JewelleryJobOrderView: React.FC = () => {
   // Form State
   const [workId, setWorkId] = useState('');
   const [metalType, setMetalType] = useState<MetalType>('gold_22k');
-  const [itemCategory, setItemCategory] = useState('Bridal Choker Necklace with Pearls');
-  const [dailyRate, setDailyRate] = useState(7250);
-  const [grossWeight, setGrossWeight] = useState(36.5);
-  const [stoneWeight, setStoneWeight] = useState(2.5);
-  const [stoneCost, setStoneCost] = useState(12000);
-  const [stoneDescription, setStoneDescription] = useState('South Sea Pearls & Synthetic Emeralds');
-  const [wastagePercent, setWastagePercent] = useState(5.0);
+  const [itemCategory, setItemCategory] = useState('');
+  const [dailyRate, setDailyRate] = useState('');
+  const [grossWeight, setGrossWeight] = useState('');
+  const [stoneWeight, setStoneWeight] = useState('');
+  const [stoneCost, setStoneCost] = useState('');
+  const [stoneDescription, setStoneDescription] = useState('');
+  const [wastagePercent, setWastagePercent] = useState('');
   const [makingChargeType, setMakingChargeType] = useState<MakingChargeType>('per_gram');
-  const [makingChargeRate, setMakingChargeRate] = useState(600);
-  const [oldGoldGrams, setOldGoldGrams] = useState(10.0);
-  const [oldGoldPurity, setOldGoldPurity] = useState(90.0);
+  const [makingChargeRate, setMakingChargeRate] = useState('');
+  const [oldGoldGrams, setOldGoldGrams] = useState('');
+  const [oldGoldPurity, setOldGoldPurity] = useState('');
   const [karigarId, setKarigarId] = useState('');
 
   const loadData = () => {
     setOrders(industryService.getJewelleryOrders());
     const shopWorks = worksService.getWorks();
     setWorks(shopWorks);
-    if (shopWorks.length > 0 && !workId) {
-      setWorkId(shopWorks[0].id);
-    }
     const allWorkers = workforceService.getWorkers();
     setWorkers(allWorkers);
-    if (allWorkers.length > 0 && !karigarId) {
-      setKarigarId(allWorkers[0].id);
-    }
   };
 
   useEffect(() => {
@@ -79,19 +73,31 @@ export const JewelleryJobOrderView: React.FC = () => {
       work_id: workId,
       metal_type: metalType,
       item_category: itemCategory,
-      daily_metal_rate_per_gram: Number(dailyRate),
-      gross_weight_grams: Number(grossWeight),
-      stone_weight_carats: Number(stoneWeight),
-      stone_cost: Number(stoneCost),
+      daily_metal_rate_per_gram: Number(dailyRate) || 0,
+      gross_weight_grams: Number(grossWeight) || 0,
+      stone_weight_carats: Number(stoneWeight) || 0,
+      stone_cost: Number(stoneCost) || 0,
       stone_description: stoneDescription,
-      wastage_percentage: Number(wastagePercent),
+      wastage_percentage: Number(wastagePercent) || 0,
       making_charge_type: makingChargeType,
-      making_charge_rate: Number(makingChargeRate),
-      old_gold_exchange_grams: Number(oldGoldGrams),
-      old_gold_purity_percent: Number(oldGoldPurity),
+      making_charge_rate: Number(makingChargeRate) || 0,
+      old_gold_exchange_grams: Number(oldGoldGrams) || 0,
+      old_gold_purity_percent: Number(oldGoldPurity) || 0,
       karigar_worker_id: karigarId,
     });
 
+    setWorkId('');
+    setItemCategory('');
+    setDailyRate('');
+    setGrossWeight('');
+    setStoneWeight('');
+    setStoneCost('');
+    setStoneDescription('');
+    setWastagePercent('');
+    setMakingChargeRate('');
+    setOldGoldGrams('');
+    setOldGoldPurity('');
+    setKarigarId('');
     setIsNewModalOpen(false);
     loadData();
   };
@@ -300,7 +306,9 @@ export const JewelleryJobOrderView: React.FC = () => {
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
               value={workId}
               onChange={e => setWorkId(e.target.value)}
+              required
             >
+              <option value="">Select work order...</option>
               {works.map(w => (
                 <option key={w.id} value={w.id}>
                   {w.work_number} - {w.title} ({w.customer?.name || 'Customer'})
@@ -334,8 +342,9 @@ export const JewelleryJobOrderView: React.FC = () => {
                 type="number"
                 required
                 min="10"
+                placeholder="Enter rate per gram"
                 value={dailyRate}
-                onChange={e => setDailyRate(Number(e.target.value))}
+                onChange={e => setDailyRate(e.target.value)}
               />
             </div>
           </div>
@@ -362,8 +371,9 @@ export const JewelleryJobOrderView: React.FC = () => {
                 required
                 step="0.001"
                 min="0.1"
+                placeholder="Enter gross weight"
                 value={grossWeight}
-                onChange={e => setGrossWeight(Number(e.target.value))}
+                onChange={e => setGrossWeight(e.target.value)}
               />
             </div>
             <div>
@@ -374,8 +384,9 @@ export const JewelleryJobOrderView: React.FC = () => {
                 type="number"
                 step="0.001"
                 min="0"
+                placeholder="Enter carats"
                 value={stoneWeight}
-                onChange={e => setStoneWeight(Number(e.target.value))}
+                onChange={e => setStoneWeight(e.target.value)}
               />
             </div>
             <div>
@@ -385,8 +396,9 @@ export const JewelleryJobOrderView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter stone value"
                 value={stoneCost}
-                onChange={e => setStoneCost(Number(e.target.value))}
+                onChange={e => setStoneCost(e.target.value)}
               />
             </div>
           </div>
@@ -411,6 +423,7 @@ export const JewelleryJobOrderView: React.FC = () => {
                 value={karigarId}
                 onChange={e => setKarigarId(e.target.value)}
               >
+                <option value="">Select karigar / goldsmith...</option>
                 {workers.map(w => (
                   <option key={w.id} value={w.id}>
                     {w.full_name} ({w.worker_code} - {w.trade})
@@ -429,8 +442,9 @@ export const JewelleryJobOrderView: React.FC = () => {
                 type="number"
                 step="0.1"
                 min="0"
+                placeholder="Enter %"
                 value={wastagePercent}
-                onChange={e => setWastagePercent(Number(e.target.value))}
+                onChange={e => setWastagePercent(e.target.value)}
               />
             </div>
             <div>
@@ -454,8 +468,9 @@ export const JewelleryJobOrderView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter making rate"
                 value={makingChargeRate}
-                onChange={e => setMakingChargeRate(Number(e.target.value))}
+                onChange={e => setMakingChargeRate(e.target.value)}
               />
             </div>
           </div>
@@ -474,8 +489,9 @@ export const JewelleryJobOrderView: React.FC = () => {
                   type="number"
                   step="0.001"
                   min="0"
+                  placeholder="Enter scrap weight"
                   value={oldGoldGrams}
-                  onChange={e => setOldGoldGrams(Number(e.target.value))}
+                  onChange={e => setOldGoldGrams(e.target.value)}
                 />
               </div>
               <div>
@@ -487,8 +503,9 @@ export const JewelleryJobOrderView: React.FC = () => {
                   step="0.5"
                   min="0"
                   max="100"
+                  placeholder="Enter purity %"
                   value={oldGoldPurity}
-                  onChange={e => setOldGoldPurity(Number(e.target.value))}
+                  onChange={e => setOldGoldPurity(e.target.value)}
                 />
               </div>
             </div>

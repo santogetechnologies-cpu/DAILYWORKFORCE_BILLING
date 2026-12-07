@@ -27,20 +27,20 @@ export const VendorsDirectoryView: React.FC = () => {
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [vendorType, setVendorType] = useState<VendorType>('subcontractor');
-  const [trade, setTrade] = useState('HVAC & Ducting');
+  const [trade, setTrade] = useState('');
   const [contactPerson, setContactPerson] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [gstin, setGstin] = useState('');
   const [pan, setPan] = useState('');
-  const [tdsSection, setTdsSection] = useState('194C');
-  const [tdsRate, setTdsRate] = useState(2.0);
-  const [creditDays, setCreditDays] = useState(30);
+  const [tdsSection, setTdsSection] = useState('');
+  const [tdsRate, setTdsRate] = useState('');
+  const [creditDays, setCreditDays] = useState('');
 
   // Rate Card Form
   const [rateItemName, setRateItemName] = useState('');
-  const [rateUom, setRateUom] = useState('Nos');
-  const [agreedRate, setAgreedRate] = useState(1500);
+  const [rateUom, setRateUom] = useState('');
+  const [agreedRate, setAgreedRate] = useState('');
 
   const loadData = () => {
     setVendors(vendorService.getVendors());
@@ -63,18 +63,27 @@ export const VendorsDirectoryView: React.FC = () => {
       email,
       gstin,
       pan,
-      tds_section: tdsSection,
-      tds_rate_pct: Number(tdsRate),
-      credit_period_days: Number(creditDays),
+      tds_section: tdsSection || 'none',
+      tds_rate_pct: Number(tdsRate) || 0,
+      credit_period_days: Number(creditDays) || 0,
       rating: 4.5,
       is_active: true
     });
 
     loadData();
     setIsNewVendorModalOpen(false);
+    setVendorCode('');
     setName('');
+    setCompanyName('');
+    setTrade('');
+    setContactPerson('');
     setPhone('');
+    setEmail('');
     setGstin('');
+    setPan('');
+    setTdsSection('');
+    setTdsRate('');
+    setCreditDays('');
   };
 
   const handleAddRateCard = (e: React.FormEvent) => {
@@ -85,13 +94,15 @@ export const VendorsDirectoryView: React.FC = () => {
       vendor_id: selectedVendorId,
       item_or_service_name: rateItemName,
       uom: rateUom,
-      agreed_rate: Number(agreedRate),
+      agreed_rate: Number(agreedRate) || 0,
       valid_from: new Date().toISOString().split('T')[0]
     });
 
     loadData();
     setIsRateCardModalOpen(false);
     setRateItemName('');
+    setRateUom('');
+    setAgreedRate('');
     setSelectedVendorId('');
   };
 
@@ -341,12 +352,15 @@ export const VendorsDirectoryView: React.FC = () => {
                 onChange={e => {
                   const sec = e.target.value;
                   setTdsSection(sec);
-                  if (sec === '194C') setTdsRate(2.0);
-                  if (sec === '194J') setTdsRate(10.0);
-                  if (sec === 'none') setTdsRate(0.0);
+                  if (sec === '194C') setTdsRate('2');
+                  if (sec === '194J') setTdsRate('10');
+                  if (sec === 'none') setTdsRate('0');
+                  if (!sec) setTdsRate('');
                 }}
+                required
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               >
+                <option value="">Select TDS section...</option>
                 <option value="194C">Section 194C (Contractor: 1% / 2%)</option>
                 <option value="194J">Section 194J (Technical Services: 10%)</option>
                 <option value="none">Exempt (0% TDS)</option>
@@ -355,16 +369,20 @@ export const VendorsDirectoryView: React.FC = () => {
             <Input
               label="TDS Rate (%)"
               type="number"
+              min="0"
               step="0.1"
+              placeholder="Enter TDS %"
               value={tdsRate}
-              onChange={e => setTdsRate(Number(e.target.value))}
+              onChange={e => setTdsRate(e.target.value)}
               required
             />
             <Input
               label="Credit Period (Days)"
               type="number"
+              min="0"
+              placeholder="Enter credit days"
               value={creditDays}
-              onChange={e => setCreditDays(Number(e.target.value))}
+              onChange={e => setCreditDays(e.target.value)}
               required
             />
           </div>
@@ -406,8 +424,11 @@ export const VendorsDirectoryView: React.FC = () => {
             <Input
               label="Agreed Rate (₹)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter agreed rate"
               value={agreedRate}
-              onChange={e => setAgreedRate(Number(e.target.value))}
+              onChange={e => setAgreedRate(e.target.value)}
               required
             />
           </div>

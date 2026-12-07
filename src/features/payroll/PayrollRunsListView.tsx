@@ -35,29 +35,26 @@ export const PayrollRunsListView: React.FC = () => {
   const [isNewSettlementModalOpen, setIsNewSettlementModalOpen] = useState(false);
 
   // New Run Form State
-  const [runTitle, setRunTitle] = useState('December 2026 Monthly Workforce Payroll');
+  const [runTitle, setRunTitle] = useState('');
   const [periodType, setPeriodType] = useState<PayrollPeriodType>('monthly');
-  const [startDate, setStartDate] = useState('2026-12-01');
-  const [endDate, setEndDate] = useState('2026-12-31');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   // New Settlement Form State
   const [selectedWorkerId, setSelectedWorkerId] = useState('');
-  const [exitDate, setExitDate] = useState('2026-12-31');
+  const [exitDate, setExitDate] = useState('');
   const [resignationType, setResignationType] = useState<ExitReasonType>('resignation');
-  const [unpaidDays, setUnpaidDays] = useState(10);
-  const [leaveEncashmentDays, setLeaveEncashmentDays] = useState(3);
-  const [gratuityAmount, setGratuityAmount] = useState(0);
-  const [bonusPending, setBonusPending] = useState(0);
-  const [toolsDamage, setToolsDamage] = useState(0);
+  const [unpaidDays, setUnpaidDays] = useState('');
+  const [leaveEncashmentDays, setLeaveEncashmentDays] = useState('');
+  const [gratuityAmount, setGratuityAmount] = useState('');
+  const [bonusPending, setBonusPending] = useState('');
+  const [toolsDamage, setToolsDamage] = useState('');
   const [toolsReturned, setToolsReturned] = useState(true);
 
   const loadData = () => {
     setRuns(payrollService.getPayrollRuns());
     setExitSettlements(payrollService.getExitSettlements());
     setWorkers(workforceService.getWorkers());
-    if (workforceService.getWorkers().length > 0 && !selectedWorkerId) {
-      setSelectedWorkerId(workforceService.getWorkers()[0].id);
-    }
   };
 
   useEffect(() => {
@@ -72,6 +69,9 @@ export const PayrollRunsListView: React.FC = () => {
       start_date: startDate,
       end_date: endDate,
     });
+    setRunTitle('');
+    setStartDate('');
+    setEndDate('');
     setIsNewRunModalOpen(false);
     loadData();
     navigate(`/payroll/${newRun.id}`);
@@ -84,13 +84,20 @@ export const PayrollRunsListView: React.FC = () => {
       exit_date: exitDate,
       resignation_or_termination: resignationType,
       last_working_day: exitDate,
-      unpaid_salary_days: Number(unpaidDays),
-      leave_encashment_days: Number(leaveEncashmentDays),
-      gratuity_amount: Number(gratuityAmount),
-      bonus_pending: Number(bonusPending),
-      tools_damage_deducted: Number(toolsDamage),
+      unpaid_salary_days: Number(unpaidDays) || 0,
+      leave_encashment_days: Number(leaveEncashmentDays) || 0,
+      gratuity_amount: Number(gratuityAmount) || 0,
+      bonus_pending: Number(bonusPending) || 0,
+      tools_damage_deducted: Number(toolsDamage) || 0,
       tools_all_returned: toolsReturned,
     });
+    setSelectedWorkerId('');
+    setExitDate('');
+    setUnpaidDays('');
+    setLeaveEncashmentDays('');
+    setGratuityAmount('');
+    setBonusPending('');
+    setToolsDamage('');
     setIsNewSettlementModalOpen(false);
     loadData();
   };
@@ -520,7 +527,9 @@ export const PayrollRunsListView: React.FC = () => {
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
               value={selectedWorkerId}
               onChange={e => setSelectedWorkerId(e.target.value)}
+              required
             >
+              <option value="">Select worker...</option>
               {workers.map(w => (
                 <option key={w.id} value={w.id}>
                   {w.full_name} ({w.worker_code} - {w.trade}) [Daily Wage: ₹{w.base_daily_wage}]
@@ -566,8 +575,9 @@ export const PayrollRunsListView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter days"
                 value={unpaidDays}
-                onChange={e => setUnpaidDays(Number(e.target.value))}
+                onChange={e => setUnpaidDays(e.target.value)}
               />
             </div>
             <div>
@@ -577,8 +587,9 @@ export const PayrollRunsListView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter days"
                 value={leaveEncashmentDays}
-                onChange={e => setLeaveEncashmentDays(Number(e.target.value))}
+                onChange={e => setLeaveEncashmentDays(e.target.value)}
               />
             </div>
           </div>
@@ -591,8 +602,9 @@ export const PayrollRunsListView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter gratuity"
                 value={gratuityAmount}
-                onChange={e => setGratuityAmount(Number(e.target.value))}
+                onChange={e => setGratuityAmount(e.target.value)}
               />
             </div>
             <div>
@@ -602,8 +614,9 @@ export const PayrollRunsListView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter bonus"
                 value={bonusPending}
-                onChange={e => setBonusPending(Number(e.target.value))}
+                onChange={e => setBonusPending(e.target.value)}
               />
             </div>
           </div>
@@ -626,8 +639,9 @@ export const PayrollRunsListView: React.FC = () => {
                 <Input
                   type="number"
                   min="0"
+                  placeholder="Enter deduction"
                   value={toolsDamage}
-                  onChange={e => setToolsDamage(Number(e.target.value))}
+                  onChange={e => setToolsDamage(e.target.value)}
                 />
               </div>
             )}

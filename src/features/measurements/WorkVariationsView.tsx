@@ -32,20 +32,17 @@ export const WorkVariationsView: React.FC = () => {
   const [variationType, setVariationType] = useState<VariationType>('additional_work');
   const [scopeDescription, setScopeDescription] = useState('');
   const [requestedBy, setRequestedBy] = useState('customer');
-  const [estimatedCost, setEstimatedCost] = useState(25000);
-  const [quotedAmount, setQuotedAmount] = useState(35000);
+  const [estimatedCost, setEstimatedCost] = useState('');
+  const [quotedAmount, setQuotedAmount] = useState('');
 
   // Form State: Customer Approval
-  const [approvedAmount, setApprovedAmount] = useState(35000);
-  const [docUrl, setDocUrl] = useState('https://docs.site.com/signed-variation.pdf');
+  const [approvedAmount, setApprovedAmount] = useState('');
+  const [docUrl, setDocUrl] = useState('');
 
   const loadData = () => {
     setVariations(measurementsService.getVariations());
     const allWorks = worksService.getWorks();
     setWorks(allWorks);
-    if (allWorks.length > 0 && !workId) {
-      setWorkId(allWorks[0].id);
-    }
   };
 
   useEffect(() => {
@@ -63,14 +60,17 @@ export const WorkVariationsView: React.FC = () => {
       scope_description: scopeDescription,
       requested_by: requestedBy,
       submission_date: new Date().toISOString().split('T')[0],
-      estimated_cost: Number(estimatedCost),
-      quoted_amount: Number(quotedAmount)
+      estimated_cost: Number(estimatedCost) || 0,
+      quoted_amount: Number(quotedAmount) || 0
     });
 
     loadData();
     setIsNewModalOpen(false);
+    setWorkId('');
     setTitle('');
     setScopeDescription('');
+    setEstimatedCost('');
+    setQuotedAmount('');
   };
 
   const handleManagerApprove = (varId: string) => {
@@ -84,13 +84,15 @@ export const WorkVariationsView: React.FC = () => {
 
     measurementsService.customerApproveVariation(
       selectedVarId,
-      Number(approvedAmount),
+      Number(approvedAmount) || 0,
       docUrl
     );
 
     loadData();
     setIsCustomerApprovalModalOpen(false);
     setSelectedVarId('');
+    setApprovedAmount('');
+    setDocUrl('');
   };
 
   const filteredVariations = variations.filter(v => 
@@ -239,7 +241,8 @@ export const WorkVariationsView: React.FC = () => {
                         icon={<ShieldCheck className="w-4 h-4" />}
                         onClick={() => {
                           setSelectedVarId(v.id);
-                          setApprovedAmount(v.quoted_amount);
+                          setApprovedAmount('');
+                          setDocUrl('');
                           setIsCustomerApprovalModalOpen(true);
                         }}
                       >
@@ -276,6 +279,7 @@ export const WorkVariationsView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select work project...</option>
                 {works.map(w => (
                   <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
                 ))}
@@ -333,15 +337,19 @@ export const WorkVariationsView: React.FC = () => {
             <Input
               label="Estimated Direct Cost (₹)"
               type="number"
+              min="0"
+              placeholder="Enter estimated cost"
               value={estimatedCost}
-              onChange={e => setEstimatedCost(Number(e.target.value))}
+              onChange={e => setEstimatedCost(e.target.value)}
               required
             />
             <Input
               label="Quoted Amount to Client (₹)"
               type="number"
+              min="0"
+              placeholder="Enter quoted amount"
               value={quotedAmount}
-              onChange={e => setQuotedAmount(Number(e.target.value))}
+              onChange={e => setQuotedAmount(e.target.value)}
               required
             />
           </div>
@@ -371,8 +379,10 @@ export const WorkVariationsView: React.FC = () => {
           <Input
             label="Final Agreed & Approved Amount (₹)"
             type="number"
+            min="0"
+            placeholder="Enter approved amount"
             value={approvedAmount}
-            onChange={e => setApprovedAmount(Number(e.target.value))}
+            onChange={e => setApprovedAmount(e.target.value)}
             required
           />
 

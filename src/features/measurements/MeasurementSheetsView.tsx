@@ -29,22 +29,17 @@ export const MeasurementSheetsView: React.FC = () => {
   const [workId, setWorkId] = useState('');
   const [title, setTitle] = useState('');
   const [measType, setMeasType] = useState<'area' | 'volume' | 'length' | 'units'>('length');
-  const [uom, setUom] = useState('Rft');
-  const [unitRate, setUnitRate] = useState(650);
+  const [uom, setUom] = useState('');
+  const [unitRate, setUnitRate] = useState('');
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<
     { description: string; calcType: MeasurementCalcType; nos: number; l: number; b: number; h: number }[]
-  >([
-    { description: 'Main Corridor Run', calcType: 'addition', nos: 1, l: 120, b: 0, h: 0 }
-  ]);
+  >([]);
 
   const loadData = () => {
     setSheets(measurementsService.getMeasurementSheets());
     const allWorks = worksService.getWorks();
     setWorks(allWorks);
-    if (allWorks.length > 0 && !workId) {
-      setWorkId(allWorks[0].id);
-    }
   };
 
   useEffect(() => {
@@ -54,7 +49,7 @@ export const MeasurementSheetsView: React.FC = () => {
   const handleAddLine = () => {
     setLines([
       ...lines,
-      { description: 'Additional Bay / Opening', calcType: 'addition', nos: 1, l: 20, b: 0, h: 0 }
+      { description: '', calcType: 'addition', nos: 0, l: 0, b: 0, h: 0 }
     ]);
   };
 
@@ -68,7 +63,7 @@ export const MeasurementSheetsView: React.FC = () => {
     return row.calcType === 'addition' ? sum + qty : sum - qty;
   }, 0);
   const netQuantity = Math.max(0, computedNet);
-  const totalValue = netQuantity * unitRate;
+  const totalValue = netQuantity * (Number(unitRate) || 0);
 
   const handleCreateSheet = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,7 +92,7 @@ export const MeasurementSheetsView: React.FC = () => {
         measurement_date: new Date().toISOString().split('T')[0],
         measurement_type: measType,
         uom,
-        unit_rate: Number(unitRate),
+        unit_rate: Number(unitRate) || 0,
         notes
       },
       mappedLines
@@ -105,7 +100,11 @@ export const MeasurementSheetsView: React.FC = () => {
 
     loadData();
     setIsNewModalOpen(false);
+    setWorkId('');
     setTitle('');
+    setUom('');
+    setUnitRate('');
+    setLines([]);
     setNotes('');
   };
 
@@ -309,6 +308,7 @@ export const MeasurementSheetsView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select work project...</option>
                 {works.map(w => (
                   <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
                 ))}
@@ -347,6 +347,7 @@ export const MeasurementSheetsView: React.FC = () => {
           <div className="grid grid-cols-2 gap-4">
             <Input
               label="Unit of Measurement (UOM)"
+              placeholder="e.g. Rft, SqFt, CuM, Nos"
               value={uom}
               onChange={e => setUom(e.target.value)}
               required
@@ -354,8 +355,11 @@ export const MeasurementSheetsView: React.FC = () => {
             <Input
               label="Contract Billing Rate per Unit (₹)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter unit rate"
               value={unitRate}
-              onChange={e => setUnitRate(Number(e.target.value))}
+              onChange={e => setUnitRate(e.target.value)}
               required
             />
           </div>
@@ -411,7 +415,8 @@ export const MeasurementSheetsView: React.FC = () => {
                     <input
                       type="number"
                       min="1"
-                      value={row.nos}
+                      required
+                      value={row.nos || ''}
                       onChange={e => {
                         const updated = [...lines];
                         updated[idx].nos = Number(e.target.value);
@@ -426,7 +431,7 @@ export const MeasurementSheetsView: React.FC = () => {
                     <input
                       type="number"
                       step="0.01"
-                      value={row.l}
+                      value={row.l || ''}
                       onChange={e => {
                         const updated = [...lines];
                         updated[idx].l = Number(e.target.value);
@@ -442,7 +447,7 @@ export const MeasurementSheetsView: React.FC = () => {
                       <input
                         type="number"
                         step="0.01"
-                        value={row.b}
+                        value={row.b || ''}
                         onChange={e => {
                           const updated = [...lines];
                           updated[idx].b = Number(e.target.value);
@@ -459,7 +464,7 @@ export const MeasurementSheetsView: React.FC = () => {
                       <input
                         type="number"
                         step="0.01"
-                        value={row.h}
+                        value={row.h || ''}
                         onChange={e => {
                           const updated = [...lines];
                           updated[idx].h = Number(e.target.value);

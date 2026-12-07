@@ -32,39 +32,33 @@ export const TailoringJobOrderView: React.FC = () => {
   const [workId, setWorkId] = useState('');
   const [garmentType, setGarmentType] = useState<GarmentType>('suit_2pc');
   const [fabricSource, setFabricSource] = useState<FabricSource>('customer');
-  const [fabricName, setFabricName] = useState('Italian Wool Blend - Navy Pinstripe');
-  const [fabricLength, setFabricLength] = useState(3.5);
-  const [shrinkageDone, setShrinkageDone] = useState(true);
-  const [chest, setChest] = useState(38.0);
-  const [waist, setWaist] = useState(32.0);
-  const [hip, setHip] = useState(39.0);
-  const [shoulder, setShoulder] = useState(17.5);
-  const [sleeve, setSleeve] = useState(24.5);
-  const [neck, setNeck] = useState(15.5);
-  const [inseam, setInseam] = useState(30.0);
-  const [fullLength, setFullLength] = useState(29.0);
-  const [liningRequired, setLiningRequired] = useState(true);
-  const [liningType, setLiningType] = useState('Breathable Jacquard Satin');
-  const [stitchingRate, setStitchingRate] = useState(5500);
-  const [embroideryCharge, setEmbroideryCharge] = useState(800);
-  const [trimsCharge, setTrimsCharge] = useState(500);
-  const [trialDate, setTrialDate] = useState('2026-12-05');
-  const [deliveryDate, setDeliveryDate] = useState('2026-12-10');
+  const [fabricName, setFabricName] = useState('');
+  const [fabricLength, setFabricLength] = useState('');
+  const [shrinkageDone, setShrinkageDone] = useState(false);
+  const [chest, setChest] = useState('');
+  const [waist, setWaist] = useState('');
+  const [hip, setHip] = useState('');
+  const [shoulder, setShoulder] = useState('');
+  const [sleeve, setSleeve] = useState('');
+  const [neck, setNeck] = useState('');
+  const [inseam, setInseam] = useState('');
+  const [fullLength, setFullLength] = useState('');
+  const [liningRequired, setLiningRequired] = useState(false);
+  const [liningType, setLiningType] = useState('');
+  const [stitchingRate, setStitchingRate] = useState('');
+  const [embroideryCharge, setEmbroideryCharge] = useState('');
+  const [trimsCharge, setTrimsCharge] = useState('');
+  const [trialDate, setTrialDate] = useState('');
+  const [deliveryDate, setDeliveryDate] = useState('');
   const [masterTailorId, setMasterTailorId] = useState('');
-  const [fitNotes, setFitNotes] = useState('Slim taper fit with double vent jacket');
+  const [fitNotes, setFitNotes] = useState('');
 
   const loadData = () => {
     setOrders(industryService.getTailoringOrders());
     const shopWorks = worksService.getWorks();
     setWorks(shopWorks);
-    if (shopWorks.length > 0 && !workId) {
-      setWorkId(shopWorks[0].id);
-    }
     const allWorkers = workforceService.getWorkers();
     setWorkers(allWorkers);
-    if (allWorkers.length > 0 && !masterTailorId) {
-      setMasterTailorId(allWorkers[0].id);
-    }
   };
 
   useEffect(() => {
@@ -78,27 +72,48 @@ export const TailoringJobOrderView: React.FC = () => {
       garment_type: garmentType,
       fabric_source: fabricSource,
       fabric_name: fabricName,
-      fabric_length_meters: Number(fabricLength),
+      fabric_length_meters: Number(fabricLength) || 0,
       shrinkage_wash_done: shrinkageDone,
-      chest_inches: Number(chest),
-      waist_inches: Number(waist),
-      hip_inches: Number(hip),
-      shoulder_inches: Number(shoulder),
-      sleeve_length_inches: Number(sleeve),
-      neck_inches: Number(neck),
-      inseam_inches: Number(inseam),
-      full_length_inches: Number(fullLength),
+      chest_inches: Number(chest) || 0,
+      waist_inches: Number(waist) || 0,
+      hip_inches: Number(hip) || 0,
+      shoulder_inches: Number(shoulder) || 0,
+      sleeve_length_inches: Number(sleeve) || 0,
+      neck_inches: Number(neck) || 0,
+      inseam_inches: Number(inseam) || 0,
+      full_length_inches: Number(fullLength) || 0,
       lining_required: liningRequired,
       lining_fabric_type: liningType,
-      stitching_base_rate: Number(stitchingRate),
-      embroidery_handwork_charge: Number(embroideryCharge),
-      trim_accessories_charge: Number(trimsCharge),
+      stitching_base_rate: Number(stitchingRate) || 0,
+      embroidery_handwork_charge: Number(embroideryCharge) || 0,
+      trim_accessories_charge: Number(trimsCharge) || 0,
       first_trial_date: trialDate,
       final_delivery_date: deliveryDate,
       master_tailor_worker_id: masterTailorId,
       special_fit_notes: fitNotes,
     });
 
+    setWorkId('');
+    setFabricName('');
+    setFabricLength('');
+    setShrinkageDone(false);
+    setChest('');
+    setWaist('');
+    setHip('');
+    setShoulder('');
+    setSleeve('');
+    setNeck('');
+    setInseam('');
+    setFullLength('');
+    setLiningRequired(false);
+    setLiningType('');
+    setStitchingRate('');
+    setEmbroideryCharge('');
+    setTrimsCharge('');
+    setTrialDate('');
+    setDeliveryDate('');
+    setMasterTailorId('');
+    setFitNotes('');
     setIsNewModalOpen(false);
     loadData();
   };
@@ -297,7 +312,9 @@ export const TailoringJobOrderView: React.FC = () => {
               className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
               value={workId}
               onChange={e => setWorkId(e.target.value)}
+              required
             >
+              <option value="">Select work order...</option>
               {works.map(w => (
                 <option key={w.id} value={w.id}>
                   {w.work_number} - {w.title} ({w.customer?.name || 'Customer'})
@@ -361,8 +378,9 @@ export const TailoringJobOrderView: React.FC = () => {
                 type="number"
                 step="0.1"
                 min="0.5"
+                placeholder="Enter meters"
                 value={fabricLength}
-                onChange={e => setFabricLength(Number(e.target.value))}
+                onChange={e => setFabricLength(e.target.value)}
               />
             </div>
           </div>
@@ -378,8 +396,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Chest"
                   value={chest}
-                  onChange={e => setChest(Number(e.target.value))}
+                  onChange={e => setChest(e.target.value)}
                 />
               </div>
               <div>
@@ -387,8 +407,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Waist"
                   value={waist}
-                  onChange={e => setWaist(Number(e.target.value))}
+                  onChange={e => setWaist(e.target.value)}
                 />
               </div>
               <div>
@@ -396,8 +418,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Hip"
                   value={hip}
-                  onChange={e => setHip(Number(e.target.value))}
+                  onChange={e => setHip(e.target.value)}
                 />
               </div>
               <div>
@@ -405,8 +429,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Shoulder"
                   value={shoulder}
-                  onChange={e => setShoulder(Number(e.target.value))}
+                  onChange={e => setShoulder(e.target.value)}
                 />
               </div>
               <div>
@@ -414,8 +440,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Sleeve"
                   value={sleeve}
-                  onChange={e => setSleeve(Number(e.target.value))}
+                  onChange={e => setSleeve(e.target.value)}
                 />
               </div>
               <div>
@@ -423,8 +451,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Neck"
                   value={neck}
-                  onChange={e => setNeck(Number(e.target.value))}
+                  onChange={e => setNeck(e.target.value)}
                 />
               </div>
               <div>
@@ -432,8 +462,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Inseam"
                   value={inseam}
-                  onChange={e => setInseam(Number(e.target.value))}
+                  onChange={e => setInseam(e.target.value)}
                 />
               </div>
               <div>
@@ -441,8 +473,10 @@ export const TailoringJobOrderView: React.FC = () => {
                 <Input
                   type="number"
                   step="0.25"
+                  min="0"
+                  placeholder="Length"
                   value={fullLength}
-                  onChange={e => setFullLength(Number(e.target.value))}
+                  onChange={e => setFullLength(e.target.value)}
                 />
               </div>
             </div>
@@ -457,8 +491,9 @@ export const TailoringJobOrderView: React.FC = () => {
                 type="number"
                 required
                 min="0"
+                placeholder="Enter rate"
                 value={stitchingRate}
-                onChange={e => setStitchingRate(Number(e.target.value))}
+                onChange={e => setStitchingRate(e.target.value)}
               />
             </div>
             <div>
@@ -468,8 +503,9 @@ export const TailoringJobOrderView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter charge"
                 value={embroideryCharge}
-                onChange={e => setEmbroideryCharge(Number(e.target.value))}
+                onChange={e => setEmbroideryCharge(e.target.value)}
               />
             </div>
             <div>
@@ -479,8 +515,9 @@ export const TailoringJobOrderView: React.FC = () => {
               <Input
                 type="number"
                 min="0"
+                placeholder="Enter charge"
                 value={trimsCharge}
-                onChange={e => setTrimsCharge(Number(e.target.value))}
+                onChange={e => setTrimsCharge(e.target.value)}
               />
             </div>
           </div>
@@ -519,6 +556,7 @@ export const TailoringJobOrderView: React.FC = () => {
                 value={masterTailorId}
                 onChange={e => setMasterTailorId(e.target.value)}
               >
+                <option value="">Select master tailor...</option>
                 {workers.map(w => (
                   <option key={w.id} value={w.id}>
                     {w.full_name} ({w.worker_code} - {w.trade})

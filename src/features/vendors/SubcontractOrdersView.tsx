@@ -30,13 +30,11 @@ export const SubcontractOrdersView: React.FC = () => {
   const [vendorId, setVendorId] = useState('');
   const [title, setTitle] = useState('');
   const [scopeOfWork, setScopeOfWork] = useState('');
-  const [orderValue, setOrderValue] = useState(100000);
-  const [advanceAmount, setAdvanceAmount] = useState(15000);
-  const [retentionPct, setRetentionPct] = useState(5.0);
-  const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
-  const [targetCompletionDate, setTargetCompletionDate] = useState(
-    new Date(Date.now() + 86400000 * 30).toISOString().split('T')[0]
-  );
+  const [orderValue, setOrderValue] = useState('');
+  const [advanceAmount, setAdvanceAmount] = useState('');
+  const [retentionPct, setRetentionPct] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [targetCompletionDate, setTargetCompletionDate] = useState('');
   const [notes, setNotes] = useState('');
 
   const loadData = () => {
@@ -45,9 +43,6 @@ export const SubcontractOrdersView: React.FC = () => {
     setVendors(allVendors);
     const allWorks = worksService.getWorks();
     setWorks(allWorks);
-
-    if (allWorks.length > 0 && !workId) setWorkId(allWorks[0].id);
-    if (allVendors.length > 0 && !vendorId) setVendorId(allVendors[0].id);
   };
 
   useEffect(() => {
@@ -63,9 +58,9 @@ export const SubcontractOrdersView: React.FC = () => {
       vendor_id: vendorId,
       title,
       scope_of_work: scopeOfWork,
-      order_value: Number(orderValue),
-      advance_amount: Number(advanceAmount),
-      retention_pct: Number(retentionPct),
+      order_value: Number(orderValue) || 0,
+      advance_amount: Number(advanceAmount) || 0,
+      retention_pct: Number(retentionPct) || 0,
       start_date: startDate,
       target_completion_date: targetCompletionDate,
       notes
@@ -73,8 +68,16 @@ export const SubcontractOrdersView: React.FC = () => {
 
     loadData();
     setIsNewModalOpen(false);
+    setWorkId('');
+    setVendorId('');
     setTitle('');
     setScopeOfWork('');
+    setOrderValue('');
+    setAdvanceAmount('');
+    setRetentionPct('');
+    setStartDate('');
+    setTargetCompletionDate('');
+    setNotes('');
   };
 
   const filteredOrders = orders.filter(o => {
@@ -202,6 +205,7 @@ export const SubcontractOrdersView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select work project...</option>
                 {works.map(w => (
                   <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
                 ))}
@@ -215,6 +219,7 @@ export const SubcontractOrdersView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select subcontractor...</option>
                 {vendors.map(v => (
                   <option key={v.id} value={v.id}>{v.name} ({v.vendor_code})</option>
                 ))}
@@ -246,22 +251,30 @@ export const SubcontractOrdersView: React.FC = () => {
             <Input
               label="Order Value (₹)"
               type="number"
+              min="0"
+              placeholder="Enter order value"
               value={orderValue}
-              onChange={e => setOrderValue(Number(e.target.value))}
+              onChange={e => setOrderValue(e.target.value)}
               required
             />
             <Input
               label="Agreed Advance (₹)"
               type="number"
+              min="0"
+              placeholder="Enter advance"
               value={advanceAmount}
-              onChange={e => setAdvanceAmount(Number(e.target.value))}
+              onChange={e => setAdvanceAmount(e.target.value)}
               required
             />
             <Input
               label="Retention Withholding (%)"
               type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              placeholder="Enter %"
               value={retentionPct}
-              onChange={e => setRetentionPct(Number(e.target.value))}
+              onChange={e => setRetentionPct(e.target.value)}
               required
             />
           </div>

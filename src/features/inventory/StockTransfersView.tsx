@@ -33,8 +33,8 @@ export const StockTransfersView: React.FC = () => {
   const [destLocationId, setDestLocationId] = useState('');
   const [transferType, setTransferType] = useState<'store_to_site' | 'site_to_site' | 'site_to_store_return'>('store_to_site');
   const [selectedWorkId, setSelectedWorkId] = useState('');
-  const [vehicle, setVehicle] = useState('TN-09-CB-4012 (Tata 407)');
-  const [driver, setDriver] = useState('Muthu Kumar');
+  const [vehicle, setVehicle] = useState('');
+  const [driver, setDriver] = useState('');
   const [notes, setNotes] = useState('');
   const [transferItems, setTransferItems] = useState<
     { itemId: string; quantity: number }[]
@@ -48,14 +48,6 @@ export const StockTransfersView: React.FC = () => {
     setItems(allItems);
     const allWorks = worksService.getWorks();
     setWorks(allWorks);
-
-    if (allLocs.length >= 2 && !sourceLocationId) {
-      setSourceLocationId(allLocs[0].id);
-      setDestLocationId(allLocs[1].id);
-    }
-    if (allWorks.length > 0 && !selectedWorkId) {
-      setSelectedWorkId(allWorks[0].id);
-    }
   };
 
   useEffect(() => {
@@ -63,12 +55,10 @@ export const StockTransfersView: React.FC = () => {
   }, []);
 
   const handleAddItemRow = () => {
-    if (items.length > 0) {
-      setTransferItems([
-        ...transferItems,
-        { itemId: items[0].id, quantity: 10 }
-      ]);
-    }
+    setTransferItems([
+      ...transferItems,
+      { itemId: '', quantity: 0 }
+    ]);
   };
 
   const handleRemoveItemRow = (idx: number) => {
@@ -119,6 +109,12 @@ export const StockTransfersView: React.FC = () => {
 
     loadData();
     setIsNewModalOpen(false);
+    setSourceLocationId('');
+    setDestLocationId('');
+    setSelectedWorkId('');
+    setVehicle('');
+    setDriver('');
+    setNotes('');
     setTransferItems([]);
     setSuccessMessage(`Transfer order ${nextNumber} created and dispatched.`);
   };
@@ -317,6 +313,7 @@ export const StockTransfersView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select source location...</option>
                 {locations.map(l => (
                   <option key={l.id} value={l.id}>{l.name} ({l.location_type})</option>
                 ))}
@@ -330,6 +327,7 @@ export const StockTransfersView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select destination location...</option>
                 {locations.map(l => (
                   <option key={l.id} value={l.id}>{l.name} ({l.location_type})</option>
                 ))}
@@ -357,6 +355,7 @@ export const StockTransfersView: React.FC = () => {
                 onChange={e => setSelectedWorkId(e.target.value)}
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               >
+                <option value="">Select work project...</option>
                 {works.map(w => (
                   <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
                 ))}
@@ -411,8 +410,10 @@ export const StockTransfersView: React.FC = () => {
                         updated[idx].itemId = e.target.value;
                         setTransferItems(updated);
                       }}
+                      required
                       className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                     >
+                      <option value="">Select material...</option>
                       {items.map(it => (
                         <option key={it.id} value={it.id}>{it.name} (₹{it.purchase_rate}/{it.uom})</option>
                       ))}
@@ -422,7 +423,8 @@ export const StockTransfersView: React.FC = () => {
                     <input
                       type="number"
                       min="1"
-                      value={row.quantity}
+                      required
+                      value={row.quantity || ''}
                       onChange={e => {
                         const updated = [...transferItems];
                         updated[idx].quantity = Number(e.target.value);

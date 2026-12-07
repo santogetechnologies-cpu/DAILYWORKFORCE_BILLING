@@ -24,11 +24,11 @@ export const MaterialReconciliationView: React.FC = () => {
   // Form State
   const [workId, setWorkId] = useState('');
   const [itemId, setItemId] = useState('');
-  const [receivedQty, setReceivedQty] = useState(120);
-  const [consumedQty, setConsumedQty] = useState(105);
-  const [returnedQty, setReturnedQty] = useState(5);
-  const [wastageQty, setWastageQty] = useState(5);
-  const [onSiteQty, setOnSiteQty] = useState(5);
+  const [receivedQty, setReceivedQty] = useState('');
+  const [consumedQty, setConsumedQty] = useState('');
+  const [returnedQty, setReturnedQty] = useState('');
+  const [wastageQty, setWastageQty] = useState('');
+  const [onSiteQty, setOnSiteQty] = useState('');
   const [notes, setNotes] = useState('');
 
   const loadData = () => {
@@ -37,13 +37,6 @@ export const MaterialReconciliationView: React.FC = () => {
     setWorks(allWorks);
     const allItems = inventoryService.getItems();
     setItems(allItems);
-
-    if (allWorks.length > 0 && !workId) {
-      setWorkId(allWorks[0].id);
-    }
-    if (allItems.length > 0 && !itemId) {
-      setItemId(allItems[0].id);
-    }
   };
 
   useEffect(() => {
@@ -51,9 +44,14 @@ export const MaterialReconciliationView: React.FC = () => {
   }, []);
 
   // Compute live verification in modal
-  const sumAccounted = Number((consumedQty + returnedQty + wastageQty + onSiteQty).toFixed(2));
-  const isEquationBalanced = Number(receivedQty.toFixed(2)) === sumAccounted;
-  const variance = Number((receivedQty - sumAccounted).toFixed(2));
+  const numReceived = Number(receivedQty) || 0;
+  const numConsumed = Number(consumedQty) || 0;
+  const numReturned = Number(returnedQty) || 0;
+  const numWastage = Number(wastageQty) || 0;
+  const numOnSite = Number(onSiteQty) || 0;
+  const sumAccounted = Number((numConsumed + numReturned + numWastage + numOnSite).toFixed(2));
+  const isEquationBalanced = Number(numReceived.toFixed(2)) === sumAccounted;
+  const variance = Number((numReceived - sumAccounted).toFixed(2));
 
   const handleRecordReconciliation = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,16 +59,23 @@ export const MaterialReconciliationView: React.FC = () => {
       work_id: workId,
       item_id: itemId,
       reconciliation_date: new Date().toISOString().split('T')[0],
-      quantity_received: Number(receivedQty),
-      quantity_consumed: Number(consumedQty),
-      quantity_returned: Number(returnedQty),
-      quantity_wastage: Number(wastageQty),
-      quantity_on_site: Number(onSiteQty),
+      quantity_received: numReceived,
+      quantity_consumed: numConsumed,
+      quantity_returned: numReturned,
+      quantity_wastage: numWastage,
+      quantity_on_site: numOnSite,
       supervisor_notes: notes
     });
 
     loadData();
     setIsModalOpen(false);
+    setWorkId('');
+    setItemId('');
+    setReceivedQty('');
+    setConsumedQty('');
+    setReturnedQty('');
+    setWastageQty('');
+    setOnSiteQty('');
     setNotes('');
   };
 
@@ -230,6 +235,7 @@ export const MaterialReconciliationView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select work project...</option>
                 {works.map(w => (
                   <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
                 ))}
@@ -243,6 +249,7 @@ export const MaterialReconciliationView: React.FC = () => {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
                 required
               >
+                <option value="">Select material item...</option>
                 {items.map(i => (
                   <option key={i.id} value={i.id}>{i.name} ({i.uom})</option>
                 ))}
@@ -254,8 +261,11 @@ export const MaterialReconciliationView: React.FC = () => {
             <Input
               label="Total Quantity Received at Site (From Transfers)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter received quantity"
               value={receivedQty}
-              onChange={e => setReceivedQty(Number(e.target.value))}
+              onChange={e => setReceivedQty(e.target.value)}
               required
             />
           </div>
@@ -264,15 +274,21 @@ export const MaterialReconciliationView: React.FC = () => {
             <Input
               label="Quantity Consumed in Work"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter consumed qty"
               value={consumedQty}
-              onChange={e => setConsumedQty(Number(e.target.value))}
+              onChange={e => setConsumedQty(e.target.value)}
               required
             />
             <Input
               label="Quantity Returned to Godown"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter returned qty"
               value={returnedQty}
-              onChange={e => setReturnedQty(Number(e.target.value))}
+              onChange={e => setReturnedQty(e.target.value)}
               required
             />
           </div>
@@ -281,15 +297,21 @@ export const MaterialReconciliationView: React.FC = () => {
             <Input
               label="Wastage / Scrap Quantity"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter wastage qty"
               value={wastageQty}
-              onChange={e => setWastageQty(Number(e.target.value))}
+              onChange={e => setWastageQty(e.target.value)}
               required
             />
             <Input
               label="Physical Stock on Site"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter on-site qty"
               value={onSiteQty}
-              onChange={e => setOnSiteQty(Number(e.target.value))}
+              onChange={e => setOnSiteQty(e.target.value)}
               required
             />
           </div>
@@ -298,7 +320,7 @@ export const MaterialReconciliationView: React.FC = () => {
           <div className={`p-4 rounded-lg border ${isEquationBalanced ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
             <div className="flex justify-between items-center text-xs font-bold">
               <span>Accounted Sum: {sumAccounted} units</span>
-              <span>Total Received: {receivedQty} units</span>
+              <span>Total Received: {numReceived} units</span>
             </div>
             <div className="mt-2 text-sm flex items-center gap-2">
               {isEquationBalanced ? (

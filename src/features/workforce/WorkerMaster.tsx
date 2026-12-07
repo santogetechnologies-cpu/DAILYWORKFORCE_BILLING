@@ -74,8 +74,7 @@ export const WorkerMaster: React.FC = () => {
   const [wageChangeReason, setWageChangeReason] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
-  // New worker form state
-  const [formData, setFormData] = useState({
+  const getInitialWorkerForm = () => ({
     worker_code: '',
     full_name: '',
     phone: '',
@@ -84,9 +83,9 @@ export const WorkerMaster: React.FC = () => {
     trade: 'construction' as WorkerTrade,
     skill_level: 'skilled' as SkillLevel,
     pay_mode: 'daily' as PayMode,
-    base_daily_wage: '900',
-    overtime_hourly_rate: '150',
-    customer_billing_rate: '1500',
+    base_daily_wage: '',
+    overtime_hourly_rate: '',
+    customer_billing_rate: '',
     bank_account_holder: '',
     bank_account_number: '',
     bank_name: '',
@@ -94,6 +93,9 @@ export const WorkerMaster: React.FC = () => {
     upi_id: '',
     notes: '',
   });
+
+  // New worker form state
+  const [formData, setFormData] = useState(() => getInitialWorkerForm());
 
   const loadData = () => {
     const list = workforceService.getWorkers();
@@ -175,11 +177,11 @@ export const WorkerMaster: React.FC = () => {
       trade: formData.trade,
       skill_level: formData.skill_level,
       pay_mode: formData.pay_mode,
-      base_daily_wage: parseFloat(formData.base_daily_wage) || 800,
-      base_hourly_rate: Math.round(((parseFloat(formData.base_daily_wage) || 800) / 8) * 100) / 100,
-      overtime_hourly_rate: parseFloat(formData.overtime_hourly_rate) || 150,
+      base_daily_wage: parseFloat(formData.base_daily_wage) || 0,
+      base_hourly_rate: Math.round(((parseFloat(formData.base_daily_wage) || 0) / 8) * 100) / 100,
+      overtime_hourly_rate: parseFloat(formData.overtime_hourly_rate) || 0,
       standard_shift_hours: 8,
-      customer_billing_rate: parseFloat(formData.customer_billing_rate) || 1400,
+      customer_billing_rate: parseFloat(formData.customer_billing_rate) || 0,
       bank_account_holder: formData.bank_account_holder,
       bank_account_number: formData.bank_account_number,
       bank_name: formData.bank_name,
@@ -192,6 +194,7 @@ export const WorkerMaster: React.FC = () => {
 
     setFeedbackMsg(`Worker ${newWorker.full_name} (${newWorker.worker_code}) created successfully!`);
     setTimeout(() => setFeedbackMsg(null), 3000);
+    setFormData(getInitialWorkerForm());
     handleCloseModal();
     loadData();
   };
@@ -215,7 +218,10 @@ export const WorkerMaster: React.FC = () => {
         <Button
           variant="primary"
           icon={<Plus className="w-4 h-4" />}
-          onClick={() => setIsAddModalOpen(true)}
+          onClick={() => {
+            setFormData(getInitialWorkerForm());
+            setIsAddModalOpen(true);
+          }}
         >
           Add New Worker
         </Button>
@@ -505,6 +511,8 @@ export const WorkerMaster: React.FC = () => {
             <Input
               label="Base Daily Wage (₹)"
               type="number"
+              min="0"
+              placeholder="Enter daily wage"
               required
               value={formData.base_daily_wage}
               onChange={e => setFormData({ ...formData, base_daily_wage: e.target.value })}
@@ -512,12 +520,16 @@ export const WorkerMaster: React.FC = () => {
             <Input
               label="Overtime Rate (₹/hr)"
               type="number"
+              min="0"
+              placeholder="Enter OT rate"
               value={formData.overtime_hourly_rate}
               onChange={e => setFormData({ ...formData, overtime_hourly_rate: e.target.value })}
             />
             <Input
               label="Customer Bill Rate (₹)"
               type="number"
+              min="0"
+              placeholder="Enter billing rate"
               value={formData.customer_billing_rate}
               onChange={e => setFormData({ ...formData, customer_billing_rate: e.target.value })}
             />

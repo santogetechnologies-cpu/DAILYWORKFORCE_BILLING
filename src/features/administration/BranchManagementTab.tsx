@@ -162,7 +162,7 @@ export const BranchManagementTab: React.FC = () => {
   const handleOpenAdd = () => {
     setAddForm({
       name: '',
-      code: `BR-0${branches.length + 1}`,
+      code: '',
       address: '',
       city: '',
       state: '',

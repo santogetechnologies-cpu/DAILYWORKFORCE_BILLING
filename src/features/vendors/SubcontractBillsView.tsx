@@ -33,10 +33,10 @@ export const SubcontractBillsView: React.FC = () => {
   // Form State
   const [orderId, setOrderId] = useState('');
   const [billNumber, setBillNumber] = useState('');
-  const [billDate, setBillDate] = useState(new Date().toISOString().split('T')[0]);
-  const [grossAmount, setGrossAmount] = useState(50000);
-  const [advanceDeduction, setAdvanceDeduction] = useState(10000);
-  const [penaltyDeduction, setPenaltyDeduction] = useState(0);
+  const [billDate, setBillDate] = useState('');
+  const [grossAmount, setGrossAmount] = useState('');
+  const [advanceDeduction, setAdvanceDeduction] = useState('');
+  const [penaltyDeduction, setPenaltyDeduction] = useState('');
   const [notes, setNotes] = useState('');
 
   const loadData = () => {
@@ -47,10 +47,6 @@ export const SubcontractBillsView: React.FC = () => {
     setVendors(allVendors);
     const allWorks = worksService.getWorks();
     setWorks(allWorks);
-
-    if (allOrders.length > 0 && !orderId) {
-      setOrderId(allOrders[0].id);
-    }
   };
 
   useEffect(() => {
@@ -60,9 +56,12 @@ export const SubcontractBillsView: React.FC = () => {
   // Compute live breakdown in modal
   const selectedOrder = orders.find(o => o.id === orderId);
   const selectedVendor = selectedOrder ? vendors.find(v => v.id === selectedOrder.vendor_id) : null;
+  const grossNum = Number(grossAmount) || 0;
+  const advanceDedNum = Number(advanceDeduction) || 0;
+  const penaltyDedNum = Number(penaltyDeduction) || 0;
   const retRate = selectedOrder ? selectedOrder.retention_pct : 5.0;
-  const retentionDeduction = Number(((grossAmount * retRate) / 100).toFixed(2));
-  const taxableAmount = Math.max(0, grossAmount - advanceDeduction - retentionDeduction - penaltyDeduction);
+  const retentionDeduction = Number(((grossNum * retRate) / 100).toFixed(2));
+  const taxableAmount = Math.max(0, grossNum - advanceDedNum - retentionDeduction - penaltyDedNum);
   const gstAmount = Number(((taxableAmount * 18) / 100).toFixed(2));
   const tdsRate = selectedVendor ? selectedVendor.tds_rate_pct : 2.0;
   const tdsDeduction = Number(((taxableAmount * tdsRate) / 100).toFixed(2));
@@ -85,15 +84,20 @@ export const SubcontractBillsView: React.FC = () => {
         vendor_id: selectedOrder.vendor_id,
         bill_date: billDate,
         due_date: due.toISOString().split('T')[0],
-        gross_amount: Number(grossAmount),
-        advance_deduction: Number(advanceDeduction),
-        penalty_deduction: Number(penaltyDeduction),
+        gross_amount: grossNum,
+        advance_deduction: advanceDedNum,
+        penalty_deduction: penaltyDedNum,
         notes
       });
 
       loadData();
       setIsNewModalOpen(false);
+      setOrderId('');
       setBillNumber('');
+      setBillDate('');
+      setGrossAmount('');
+      setAdvanceDeduction('');
+      setPenaltyDeduction('');
       setNotes('');
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to create bill');
@@ -307,6 +311,7 @@ export const SubcontractBillsView: React.FC = () => {
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
               required
             >
+              <option value="">Select subcontract order...</option>
               {orders.map(o => (
                 <option key={o.id} value={o.id}>{o.order_number} - {o.title} ({o.vendor_name})</option>
               ))}
@@ -334,22 +339,28 @@ export const SubcontractBillsView: React.FC = () => {
             <Input
               label="Gross Work Done (₹)"
               type="number"
+              min="0"
+              placeholder="Enter gross amount"
               value={grossAmount}
-              onChange={e => setGrossAmount(Number(e.target.value))}
+              onChange={e => setGrossAmount(e.target.value)}
               required
             />
             <Input
               label="Advance Amortized (₹)"
               type="number"
+              min="0"
+              placeholder="Enter advance"
               value={advanceDeduction}
-              onChange={e => setAdvanceDeduction(Number(e.target.value))}
+              onChange={e => setAdvanceDeduction(e.target.value)}
               required
             />
             <Input
               label="Rework / Penalty (₹)"
               type="number"
+              min="0"
+              placeholder="Enter penalty"
               value={penaltyDeduction}
-              onChange={e => setPenaltyDeduction(Number(e.target.value))}
+              onChange={e => setPenaltyDeduction(e.target.value)}
             />
           </div>
 
@@ -357,11 +368,11 @@ export const SubcontractBillsView: React.FC = () => {
           <div className="p-4 bg-navy-50 rounded-lg border border-navy-200 space-y-1.5 text-xs">
             <div className="flex justify-between text-slate-700">
               <span>Gross Measured Work:</span>
-              <span className="font-mono font-bold">₹{grossAmount.toLocaleString('en-IN')}</span>
+              <span className="font-mono font-bold">₹{grossNum.toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-amber-800">
               <span>Advance & Retention Deductions:</span>
-              <span className="font-mono font-bold">-₹{(advanceDeduction + retentionDeduction).toLocaleString('en-IN')}</span>
+              <span className="font-mono font-bold">-₹{(advanceDedNum + retentionDeduction).toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-indigo-800">
               <span>Taxable Amount:</span>
