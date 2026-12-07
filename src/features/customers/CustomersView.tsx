@@ -78,16 +78,16 @@ export const CustomersView: React.FC = () => {
 
   const handleCloseCustomerModal = () => {
     setIsAddCustomerOpen(false);
+    setCreditLimitError(null);
     if (searchParams.get('action') || (location.state as any)?.openNew) {
       navigate('/customers', { replace: true, state: {} });
     }
   };
 
-  // Form states
-  const [customerForm, setCustomerForm] = useState({
+  const getInitialCustomerForm = (code = '') => ({
     name: '',
     company_name: '',
-    customer_code: '',
+    customer_code: code,
     phone: '',
     email: '',
     gstin: '',
@@ -95,10 +95,14 @@ export const CustomersView: React.FC = () => {
     billing_address: '',
     city: 'Chennai',
     state: 'Tamil Nadu',
-    credit_limit: '300000',
+    credit_limit: '',
     primary_site_name: '',
     primary_site_address: '',
   });
+
+  // Form states
+  const [customerForm, setCustomerForm] = useState(() => getInitialCustomerForm());
+  const [creditLimitError, setCreditLimitError] = useState<string | null>(null);
 
   const [enquiryForm, setEnquiryForm] = useState({
     customer_name: '',
@@ -150,6 +154,17 @@ export const CustomersView: React.FC = () => {
   // 2.1 Customer creation
   const handleCreateCustomer = (e: React.FormEvent) => {
     e.preventDefault();
+    const rawCreditLimit = customerForm.credit_limit.trim();
+    let parsedCreditLimit = 0;
+    if (rawCreditLimit !== '') {
+      parsedCreditLimit = Number(rawCreditLimit);
+      if (!Number.isFinite(parsedCreditLimit) || parsedCreditLimit < 0) {
+        setCreditLimitError('Credit limit must be 0 or greater.');
+        return;
+      }
+    }
+    setCreditLimitError(null);
+
     const activeBranchId = isSuperAdmin
       ? (branchId && branchId !== 'ALL' ? branchId : undefined)
       : (profile?.branch_id || branchId);
@@ -166,7 +181,7 @@ export const CustomersView: React.FC = () => {
       billing_address: customerForm.billing_address,
       city: customerForm.city,
       state: customerForm.state,
-      credit_limit: parseFloat(customerForm.credit_limit) || 0,
+      credit_limit: parsedCreditLimit,
       outstanding_balance: 0,
       is_active: true,
       sites: customerForm.primary_site_name
@@ -184,6 +199,7 @@ export const CustomersView: React.FC = () => {
     });
 
     showNotification(`Customer ${newCust.name} (${newCust.customer_code}) created successfully!`);
+    setCustomerForm(getInitialCustomerForm());
     handleCloseCustomerModal();
   };
 
@@ -345,21 +361,8 @@ export const CustomersView: React.FC = () => {
               variant="primary"
               icon={<Plus className="w-4 h-4" />}
               onClick={() => {
-                setCustomerForm({
-                  name: '',
-                  company_name: '',
-                  customer_code: `CUST-00${customers.length + 1}`,
-                  phone: '',
-                  email: '',
-                  gstin: '',
-                  pan: '',
-                  billing_address: '',
-                  city: 'Chennai',
-                  state: 'Tamil Nadu',
-                  credit_limit: '300000',
-                  primary_site_name: '',
-                  primary_site_address: '',
-                });
+                setCustomerForm(getInitialCustomerForm(`CUST-00${customers.length + 1}`));
+                setCreditLimitError(null);
                 setIsAddCustomerOpen(true);
               }}
             >
@@ -1000,8 +1003,20 @@ export const CustomersView: React.FC = () => {
             <Input
               label="Credit Limit (₹)"
               type="number"
+              min="0"
+              step="any"
+              placeholder="Enter credit limit"
+              error={creditLimitError || undefined}
               value={customerForm.credit_limit}
-              onChange={e => setCustomerForm({ ...customerForm, credit_limit: e.target.value })}
+              onChange={e => {
+                const value = e.target.value;
+                setCustomerForm({ ...customerForm, credit_limit: value });
+                if (value.trim() !== '' && (Number.isNaN(Number(value)) || Number(value) < 0)) {
+                  setCreditLimitError('Credit limit must be 0 or greater.');
+                } else {
+                  setCreditLimitError(null);
+                }
+              }}
             />
           </div>
 
