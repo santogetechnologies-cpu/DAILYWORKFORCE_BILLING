@@ -18,6 +18,7 @@ import { worksService } from '../../services/worksService';
 import { Tool, ToolAssignment, ToolCondition } from '../../types/inventory';
 import { Worker } from '../../types/workforce';
 import { Work } from '../../types/works';
+import { StockNavTabs } from './components/StockNavTabs';
 
 export const ToolsRegisterView: React.FC = () => {
   const [tools, setTools] = useState<Tool[]>([]);
@@ -60,6 +61,7 @@ export const ToolsRegisterView: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    return inventoryService.subscribe(loadData);
   }, []);
 
   const handleCreateTool = (e: React.FormEvent) => {
@@ -165,6 +167,8 @@ export const ToolsRegisterView: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      <StockNavTabs />
 
       {/* Tools Master List */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

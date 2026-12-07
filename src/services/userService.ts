@@ -19,8 +19,9 @@ import {
   safeUpdate,
 } from './persistenceHelper';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ubbzsyvsmlkzmuvwlyvr.supabase.co';
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_As1XRH5BvC3aACPfKywPnw_cPm0GCDj';
+const env = (import.meta as any).env || (typeof process !== 'undefined' ? process.env : {});
+const supabaseUrl = env?.VITE_SUPABASE_URL || 'https://ubbzsyvsmlkzmuvwlyvr.supabase.co';
+const supabasePublishableKey = env?.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_As1XRH5BvC3aACPfKywPnw_cPm0GCDj';
 
 // Isolated auth client so admin session is never replaced when creating new users
 const isolatedAuthClient = createClient(supabaseUrl, supabasePublishableKey, {

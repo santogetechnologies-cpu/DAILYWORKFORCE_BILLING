@@ -1,13 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Package, 
-  Warehouse, 
-  AlertTriangle, 
-  Wrench, 
-  Plus, 
-  Search,
+import { Link } from 'react-router-dom';
+import {
+  Package,
+  Warehouse,
+  AlertTriangle,
+  PackageX,
+  ShoppingCart,
+  ClipboardList,
+  Activity,
+  IndianRupee,
+  Plus,
+  MapPin,
   CheckCircle2,
-  MapPin
+  TrendingUp,
+  TrendingDown,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Layers,
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -15,112 +24,59 @@ import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
-import { InventoryItem, StockLocation, StockBalance, ItemCategory, LocationType } from '../../types/inventory';
+import { LocationType } from '../../types/inventory';
 import { useAuth } from '../../context/AuthContext';
 import { isOwnerOrSuperadmin } from '../../types/auth';
+import { StockNavTabs } from './components/StockNavTabs';
+import { ItemFormModal } from './components/ItemFormModal';
+import {
+  CATEGORY_LABELS,
+  LOCATION_TYPE_OPTIONS,
+  MOVEMENT_TYPE_LABELS,
+  STOCK_STATUS_BADGES,
+  formatINR,
+  formatQty,
+} from './components/inventoryConstants';
 
 export const InventoryDashboardView: React.FC = () => {
   const { branchId, role, profile } = useAuth();
   const isSuperAdmin = isOwnerOrSuperadmin(role);
 
-  const [items, setItems] = useState<InventoryItem[]>([]);
-  const [locations, setLocations] = useState<StockLocation[]>([]);
-  const [balances, setBalances] = useState<StockBalance[]>([]);
-  const [selectedLocationId, setSelectedLocationId] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [, setTick] = useState(0);
   const [isNewItemModalOpen, setIsNewItemModalOpen] = useState(false);
   const [isNewLocationModalOpen, setIsNewLocationModalOpen] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Item Form State
-  const [itemCode, setItemCode] = useState('');
-  const [itemName, setItemName] = useState('');
-  const [category, setCategory] = useState<ItemCategory>('pipes_fittings');
-  const [uom, setUom] = useState('');
-  const [purchaseRate, setPurchaseRate] = useState('');
-  const [sellingRate, setSellingRate] = useState('');
-  const [hsnCode, setHsnCode] = useState('');
-  const [standardWastage, setStandardWastage] = useState('');
-  const [initialLocationId, setInitialLocationId] = useState('');
-  const [initialQty, setInitialQty] = useState('');
-
-  // Location Form State
+  // Add Location Form State (empty defaults)
   const [locCode, setLocCode] = useState('');
   const [locName, setLocName] = useState('');
-  const [locType, setLocType] = useState<LocationType>('main_godown');
+  const [locType, setLocType] = useState<LocationType | ''>('');
   const [locAddress, setLocAddress] = useState('');
 
-  const loadData = () => {
-    setItems(inventoryService.getItems());
-    setLocations(inventoryService.getLocations());
-    setBalances(inventoryService.getStockBalances());
-  };
-
   useEffect(() => {
-    loadData();
-    const unsubscribe = inventoryService.subscribe(loadData);
-    return () => unsubscribe();
+    return inventoryService.subscribe(() => setTick(t => t + 1));
   }, []);
 
   const showSuccess = (msg: string) => {
     setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(null), 3500);
+    setTimeout(() => setSuccessMsg(null), 4000);
   };
 
-  const valuation = inventoryService.getInventoryValuation();
-  const lowStockList = inventoryService.getLowStockItems();
-  const tools = inventoryService.getTools();
-  const activeToolDeployments = tools.filter(t => !t.is_available).length;
+  const activeBranchId = isSuperAdmin
+    ? (branchId && branchId !== 'ALL' ? branchId : undefined)
+    : (profile?.branch_id || branchId);
 
-  const handleCreateItem = (e: React.FormEvent) => {
-    e.preventDefault();
-    const activeBranchId = isSuperAdmin
-      ? (branchId && branchId !== 'ALL' ? branchId : undefined)
-      : (profile?.branch_id || branchId);
+  const analytics = inventoryService.getDashboardAnalytics();
+  const { kpis } = analytics;
 
-    const createdItem = inventoryService.createItem({
-      branch_id: activeBranchId,
-      item_code: itemCode.trim() || `ITM-${Date.now().toString().slice(-4)}`,
-      name: itemName.trim(),
-      category,
-      uom: uom.trim(),
-      purchase_rate: Number(purchaseRate) || 0,
-      selling_rate: Number(sellingRate) || 0,
-      gst_rate_pct: 18,
-      hsn_code: hsnCode.trim(),
-      standard_wastage_pct: Number(standardWastage) || 0,
-      is_billable: true,
-      is_active: true
-    });
-
-    const targetLocId = initialLocationId || locations.find(l => l.location_type === 'main_godown')?.id || '';
-    const qtyNum = Number(initialQty) || 0;
-    if (targetLocId && qtyNum > 0) {
-      inventoryService.updateStockBalance(createdItem.id, targetLocId, qtyNum, 10);
-    }
-
-    loadData();
-    setIsNewItemModalOpen(false);
-    setItemCode('');
-    setItemName('');
-    setUom('');
-    setPurchaseRate('');
-    setSellingRate('');
-    setHsnCode('');
-    setStandardWastage('');
-    setInitialLocationId('');
-    setInitialQty('');
-    showSuccess(`Material item "${createdItem.name}" (${createdItem.item_code}) created successfully.`);
-  };
+  const maxCatVal = Math.max(...analytics.stockValueByCategory.map(c => c.value), 1);
+  const maxLocVal = Math.max(...analytics.stockDistributionByLocation.map(l => l.value), 1);
 
   const handleCreateLocation = (e: React.FormEvent) => {
     e.preventDefault();
-    const activeBranchId = isSuperAdmin
-      ? (branchId && branchId !== 'ALL' ? branchId : undefined)
-      : (profile?.branch_id || branchId);
+    if (!locName.trim() || !locType) return;
 
-    const createdLoc = inventoryService.createLocation({
+    const created = inventoryService.createLocation({
       branch_id: activeBranchId,
       location_code: locCode.trim() || `LOC-${Date.now().toString().slice(-4)}`,
       name: locName.trim(),
@@ -128,488 +84,518 @@ export const InventoryDashboardView: React.FC = () => {
       address: locAddress.trim() || undefined,
       is_active: true,
     });
-
-    loadData();
     setIsNewLocationModalOpen(false);
     setLocCode('');
     setLocName('');
-    setLocType('main_godown');
+    setLocType('');
     setLocAddress('');
-    showSuccess(`Stock location "${createdLoc.name}" created successfully.`);
+    showSuccess(`Created Stock Location "${created.name}".`);
   };
-
-  const matchesItemFilters = (item: InventoryItem) => {
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    const q = searchQuery.toLowerCase();
-    const matchesSearch =
-      item.name.toLowerCase().includes(q) ||
-      item.item_code.toLowerCase().includes(q);
-    return matchesCategory && matchesSearch;
-  };
-
-  type DisplayRow = {
-    rowKey: string;
-    item: InventoryItem;
-    balance?: StockBalance;
-  };
-
-  const displayRows: DisplayRow[] = (() => {
-    if (selectedLocationId !== 'all') {
-      return balances
-        .filter(b => b.location_id === selectedLocationId && b.item && matchesItemFilters(b.item))
-        .map(b => ({ rowKey: b.id, item: b.item!, balance: b }));
-    }
-
-    const rows: DisplayRow[] = [];
-    const itemIdsWithBalance = new Set<string>();
-
-    for (const bal of balances) {
-      if (bal.item && matchesItemFilters(bal.item)) {
-        rows.push({ rowKey: bal.id, item: bal.item, balance: bal });
-        itemIdsWithBalance.add(bal.item.id);
-      }
-    }
-
-    for (const item of items) {
-      if (!itemIdsWithBalance.has(item.id) && matchesItemFilters(item)) {
-        rows.push({ rowKey: `item-${item.id}`, item });
-      }
-    }
-
-    return rows;
-  })();
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <div className="space-y-5 animate-fade-in">
+      {/* Header Banner */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-2xs">
         <div>
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-navy-50 text-navy-700 rounded-lg">
-              <Package className="w-6 h-6 text-navy-800" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">Multi-Location Inventory & Materials</h1>
-              <p className="text-sm text-slate-500">Central godown, site storage, van stock, reorder levels & live valuation</p>
-            </div>
-          </div>
+          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <Warehouse className="w-5 h-5 text-emerald-700" />
+            <span>Enterprise Stock & Inventory Overview</span>
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Real-time multi-location stock valuation, reorder alerts, goods receipts & material velocity
+          </p>
         </div>
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/inventory/inward">
+            <Button size="sm" variant="secondary" icon={<ArrowDownToLine className="w-3.5 h-3.5" />}>
+              Stock Inward
+            </Button>
+          </Link>
+          <Link to="/inventory/outward">
+            <Button size="sm" variant="secondary" icon={<ArrowUpFromLine className="w-3.5 h-3.5" />}>
+              Stock Outward
+            </Button>
+          </Link>
           <Button
-            variant="outline"
-            icon={<MapPin className="w-4 h-4" />}
+            size="sm"
+            variant="secondary"
+            icon={<MapPin className="w-3.5 h-3.5" />}
             onClick={() => setIsNewLocationModalOpen(true)}
           >
             Add Location
           </Button>
-          <Button 
-            variant="primary" 
-            icon={<Plus className="w-4 h-4" />}
+          <Button
+            size="sm"
+            variant="primary"
+            icon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => setIsNewItemModalOpen(true)}
           >
-            New Material Item
+            New Inventory Item
           </Button>
         </div>
       </div>
 
+      <StockNavTabs />
+
       {successMsg && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 shadow-2xs">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2 font-medium">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="p-4 border-l-4 border-l-navy-800">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Stock Valuation</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1">₹{valuation.totalValuation.toLocaleString('en-IN')}</h3>
-              <p className="text-xs text-slate-500 mt-1">{valuation.totalQuantity.toLocaleString()} physical units on hand</p>
+      {/* 8 ENTERPRISE KPI CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              1. Total Stock Value
             </div>
-            <div className="p-2 bg-navy-50 text-navy-700 rounded-lg">
-              <Warehouse className="w-5 h-5" />
-            </div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{formatINR(kpis.totalStockValue)}</div>
+            <div className="text-[11px] text-slate-400 mt-1">Weighted Avg Purchase Cost</div>
+          </div>
+          <div className="p-2.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-100">
+            <IndianRupee className="w-4 h-4" />
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-teal-600">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active SKU Catalog</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1">{items.length} Items</h3>
-              <p className="text-xs text-teal-600 font-medium mt-1">Across 11 Material Categories</p>
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              2. Total Inventory Items
             </div>
-            <div className="p-2 bg-teal-50 text-teal-600 rounded-lg">
-              <Package className="w-5 h-5" />
-            </div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{kpis.totalInventoryItems} SKUs</div>
+            <div className="text-[11px] text-slate-400 mt-1">Active items in Item Master</div>
+          </div>
+          <div className="p-2.5 bg-blue-50 text-blue-700 rounded-xl border border-blue-100">
+            <Package className="w-4 h-4" />
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-amber-500">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Low Stock Warnings</p>
-              <h3 className="text-2xl font-bold text-amber-600 mt-1">{lowStockList.length} SKUs</h3>
-              <p className="text-xs text-slate-500 mt-1">Below minimum reorder threshold</p>
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              3. Total Available Stock
             </div>
-            <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
-              <AlertTriangle className="w-5 h-5" />
-            </div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{formatQty(kpis.totalAvailableStock)} Units</div>
+            <div className="text-[11px] text-slate-400 mt-1">Net unreserved qty to issue</div>
+          </div>
+          <div className="p-2.5 bg-slate-100 text-slate-700 rounded-xl border border-slate-200">
+            <Layers className="w-4 h-4" />
           </div>
         </Card>
 
-        <Card className="p-4 border-l-4 border-l-indigo-600">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tool Deployments</p>
-              <h3 className="text-2xl font-bold text-indigo-700 mt-1">{activeToolDeployments} / {tools.length}</h3>
-              <p className="text-xs text-slate-500 mt-1">Actively deployed on sites</p>
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              4. Low Stock Items
             </div>
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
-              <Wrench className="w-5 h-5" />
+            <div className="text-2xl font-bold text-amber-600 mt-1">{kpis.lowStockCount} Alerts</div>
+            <div className="text-[11px] text-slate-400 mt-1">Below configured min level</div>
+          </div>
+          <div className="p-2.5 bg-amber-50 text-amber-700 rounded-xl border border-amber-100">
+            <AlertTriangle className="w-4 h-4" />
+          </div>
+        </Card>
+
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              5. Out of Stock Items
             </div>
+            <div className="text-2xl font-bold text-rose-600 mt-1">{kpis.outOfStockCount} SKUs</div>
+            <div className="text-[11px] text-slate-400 mt-1">Zero available balance</div>
+          </div>
+          <div className="p-2.5 bg-rose-50 text-rose-700 rounded-xl border border-rose-100">
+            <PackageX className="w-4 h-4" />
+          </div>
+        </Card>
+
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              6. Pending Purchase Orders
+            </div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{kpis.pendingPurchaseOrders} Orders</div>
+            <div className="text-[11px] text-slate-400 mt-1">Awaiting approval or delivery</div>
+          </div>
+          <div className="p-2.5 bg-purple-50 text-purple-700 rounded-xl border border-purple-100">
+            <ShoppingCart className="w-4 h-4" />
+          </div>
+        </Card>
+
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              7. Pending Material Requests
+            </div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{kpis.pendingMaterialRequests} Requisitions</div>
+            <div className="text-[11px] text-slate-400 mt-1">Site indents pending fulfillment</div>
+          </div>
+          <div className="p-2.5 bg-indigo-50 text-indigo-700 rounded-xl border border-indigo-100">
+            <ClipboardList className="w-4 h-4" />
+          </div>
+        </Card>
+
+        <Card className="p-4 flex items-start justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              8. Stock Movements Today
+            </div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{kpis.stockMovementsToday} Entries</div>
+            <div className="text-[11px] text-slate-400 mt-1">Posted to immutable ledger today</div>
+          </div>
+          <div className="p-2.5 bg-teal-50 text-teal-700 rounded-xl border border-teal-100">
+            <Activity className="w-4 h-4" />
           </div>
         </Card>
       </div>
 
-      {/* Filter and Tab Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mr-2">Location:</span>
-          <button
-            onClick={() => setSelectedLocationId('all')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              selectedLocationId === 'all'
-                ? 'bg-navy-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            All Locations ({items.length})
-          </button>
-          {locations.map(loc => (
-            <button
-              key={loc.id}
-              onClick={() => setSelectedLocationId(loc.id)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-                selectedLocationId === loc.id
-                  ? 'bg-navy-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              {loc.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search SKU or name..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600"
-            />
+      {/* SECTION ROW 1: LOW STOCK ALERTS & OUT OF STOCK ITEMS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card className="overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600" />
+              Low & Critical Stock Alerts
+            </h2>
+            <Link to="/inventory/low-stock" className="text-xs font-semibold text-emerald-700 hover:underline">
+              Manage All →
+            </Link>
           </div>
+          <div className="divide-y divide-slate-100">
+            {analytics.lowStockAlerts.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No low stock warnings active.</div>
+            ) : (
+              analytics.lowStockAlerts.map((a, idx) => (
+                <div key={`${a.item.id}-${idx}`} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {a.item.item_code} · {a.item.name}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {a.locationName} · Min: {formatQty(a.minQuantity)} {a.item.uom}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-amber-700">
+                      {formatQty(a.availableQty)} {a.item.uom}
+                    </div>
+                    <Badge variant={STOCK_STATUS_BADGES[a.severity].variant} size="sm">
+                      {STOCK_STATUS_BADGES[a.severity].label}
+                    </Badge>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
 
-          <select
-            value={selectedCategory}
-            onChange={e => setSelectedCategory(e.target.value)}
-            className="text-xs border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-          >
-            <option value="all">All Categories</option>
-            <option value="pipes_fittings">Pipes & Fittings</option>
-            <option value="electrical_wiring">Electrical Wiring</option>
-            <option value="lumber_wood">Lumber & Wood</option>
-            <option value="paints_chemicals">Paints & Chemicals</option>
-            <option value="sanitary_fixtures">Sanitary Fixtures</option>
-            <option value="tiles_flooring">Tiles & Flooring</option>
-            <option value="hardware_fasteners">Hardware Fasteners</option>
-            <option value="precious_metals">Precious Metals</option>
-            <option value="fabrics_trims">Fabrics & Trims</option>
-            <option value="safety_ppe">Safety PPE</option>
-            <option value="consumables">Consumables</option>
-          </select>
-        </div>
+        <Card className="overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <PackageX className="w-4 h-4 text-rose-600" />
+              Out of Stock Items
+            </h2>
+            <Link to="/inventory/out-of-stock" className="text-xs font-semibold text-emerald-700 hover:underline">
+              Reorder Queue →
+            </Link>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {analytics.outOfStockAlerts.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">Zero SKUs out of stock.</div>
+            ) : (
+              analytics.outOfStockAlerts.map((a, idx) => (
+                <div key={`${a.item.id}-${idx}`} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {a.item.item_code} · {a.item.name}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {a.locationName} · Supplier: {a.preferredSupplierName}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-rose-700">0 {a.item.uom}</div>
+                    <div className="text-[11px] text-slate-500">ROQ: {formatQty(a.reorderQuantity)}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
       </div>
 
-      {/* Inventory Stock Table */}
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-600">
-            <thead className="bg-slate-50 text-xs uppercase font-semibold text-slate-500 border-b border-slate-200">
-              <tr>
-                <th className="px-6 py-3">Item / SKU</th>
-                <th className="px-6 py-3">Category</th>
-                <th className="px-6 py-3">Stock Location</th>
-                <th className="px-6 py-3 text-right">Unit Rate</th>
-                <th className="px-6 py-3 text-right">Available Qty</th>
-                <th className="px-6 py-3 text-right">Inventory Valuation</th>
-                <th className="px-6 py-3 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {displayRows.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-slate-400">
-                    No material items match the selected filter criteria.
-                  </td>
-                </tr>
-              ) : (
-                displayRows.map(({ rowKey, item, balance }) => {
-                  const qtyOnHand = balance ? balance.quantity_on_hand : 0;
-                  const minReorder = balance ? balance.min_reorder_level : 0;
-                  const isUnstocked = !balance;
-                  const isLow = !isUnstocked && qtyOnHand <= minReorder;
-                  const totalVal = qtyOnHand * item.purchase_rate;
-
-                  return (
-                    <tr key={rowKey} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="font-semibold text-slate-900">{item.name}</div>
-                        <div className="text-xs text-slate-400 font-mono">{item.item_code} | HSN: {item.hsn_code || 'N/A'}</div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <Badge variant="outline" className="capitalize text-xs">
-                          {item.category.replace('_', ' ')}
-                        </Badge>
-                      </td>
-                      <td className="px-6 py-4">
-                        {balance ? (
-                          <>
-                            <div className="font-medium text-slate-800">{balance.location?.name || 'Unknown Location'}</div>
-                            <div className="text-xs text-slate-400 capitalize">{balance.location?.location_type.replace('_', ' ')}</div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="font-medium text-slate-500">Unassigned</div>
-                            <div className="text-xs text-slate-400">Catalog Item (0 stock)</div>
-                          </>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="font-semibold text-slate-900">₹{item.purchase_rate.toLocaleString('en-IN')}</div>
-                        <div className="text-xs text-slate-400">per {item.uom} · Sell ₹{item.selling_rate.toLocaleString('en-IN')}</div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className={`font-bold ${isUnstocked ? 'text-slate-500' : isLow ? 'text-amber-600' : 'text-slate-900'}`}>
-                          {qtyOnHand} {item.uom}
-                        </div>
-                        <div className="text-xs text-slate-400">
-                          {balance ? `Min: ${minReorder} ${item.uom}` : `Wastage: ${item.standard_wastage_pct}%`}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right font-bold text-slate-900">
-                        ₹{totalVal.toLocaleString('en-IN')}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        {isUnstocked ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                            Catalog Only
-                          </span>
-                        ) : isLow ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                            Reorder Alert
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                            Optimal
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      {/* Modal: New Item */}
-      <Modal
-        isOpen={isNewItemModalOpen}
-        onClose={() => setIsNewItemModalOpen(false)}
-        title="Add New Inventory Master Item"
-        maxWidth="2xl"
-      >
-        <form onSubmit={handleCreateItem} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-            <Input
-              label="Item Code (SKU)"
-              value={itemCode}
-              onChange={e => setItemCode(e.target.value)}
-              placeholder="e.g. MAT-PLY-019"
-              required
-            />
-            <Select
-              label="Category"
-              value={category}
-              onChange={e => setCategory(e.target.value as ItemCategory)}
-              options={[
-                { value: 'pipes_fittings', label: 'Pipes & Fittings' },
-                { value: 'electrical_wiring', label: 'Electrical Wiring' },
-                { value: 'lumber_wood', label: 'Lumber & Wood' },
-                { value: 'paints_chemicals', label: 'Paints & Chemicals' },
-                { value: 'sanitary_fixtures', label: 'Sanitary Fixtures' },
-                { value: 'tiles_flooring', label: 'Tiles & Flooring' },
-                { value: 'hardware_fasteners', label: 'Hardware Fasteners' },
-                { value: 'precious_metals', label: 'Precious Metals' },
-                { value: 'fabrics_trims', label: 'Fabrics & Trims' },
-                { value: 'safety_ppe', label: 'Safety PPE' },
-                { value: 'consumables', label: 'Consumables' },
-              ]}
-            />
+      {/* SECTION ROW 2: STOCK VALUE BY CATEGORY & STOCK DISTRIBUTION BY LOCATION */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card className="p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Stock Value by Category
+            </h2>
+            <span className="text-[11px] text-slate-400">Purchase Cost Basis</span>
           </div>
-
-          <Input
-            label="Item Description"
-            value={itemName}
-            onChange={e => setItemName(e.target.value)}
-            placeholder="e.g. 19mm Marine Grade Waterproof Plywood 8x4"
-            required
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-            <Input
-              label="Unit (UOM)"
-              value={uom}
-              onChange={e => setUom(e.target.value)}
-              placeholder="Nos, Rft, SqFt, Bags"
-              required
-            />
-            <Input
-              label="Purchase Rate (₹)"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="Enter rate"
-              value={purchaseRate}
-              onChange={e => setPurchaseRate(e.target.value)}
-              required
-            />
-            <Input
-              label="Selling Rate (₹)"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="Enter rate"
-              value={sellingRate}
-              onChange={e => setSellingRate(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-            <Input
-              label="HSN Code"
-              value={hsnCode}
-              onChange={e => setHsnCode(e.target.value)}
-              placeholder="e.g. 4412"
-            />
-            <Input
-              label="Standard Wastage Allowance (%)"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="Enter wastage %"
-              value={standardWastage}
-              onChange={e => setStandardWastage(e.target.value)}
-              required
-            />
-          </div>
-
-          {locations.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-              <Select
-                label="Opening Stock Location (Optional)"
-                value={initialLocationId}
-                onChange={e => setInitialLocationId(e.target.value)}
-                options={[
-                  { value: '', label: 'Select stock location...' },
-                  ...locations.map(l => ({
-                    value: l.id,
-                    label: `${l.name} (${l.location_type.replace('_', ' ')})`,
-                  })),
-                ]}
-              />
-              <Input
-                label="Opening Stock Quantity (Optional)"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Enter opening qty"
-                value={initialQty}
-                onChange={e => setInitialQty(e.target.value)}
-              />
+          {analytics.stockValueByCategory.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">No stocked category values recorded yet.</div>
+          ) : (
+            <div className="space-y-2.5">
+              {analytics.stockValueByCategory.map(cat => {
+                const pct = Math.max(4, Math.round((cat.value / maxCatVal) * 100));
+                return (
+                  <div key={cat.category} className="space-y-1 text-xs">
+                    <div className="flex justify-between">
+                      <span className="font-medium text-slate-800">
+                        {CATEGORY_LABELS[cat.category as keyof typeof CATEGORY_LABELS] || cat.category}
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {formatINR(cat.value)} ({formatQty(cat.qty)} units)
+                      </span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
+        </Card>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-[var(--erp-border)]">
-            <Button type="button" variant="secondary" onClick={() => setIsNewItemModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" type="submit">
-              Save Item Master
-            </Button>
+        <Card className="p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Stock Distribution by Location
+            </h2>
+            <Link to="/inventory/availability" className="text-xs font-semibold text-emerald-700 hover:underline">
+              Matrix View →
+            </Link>
           </div>
-        </form>
-      </Modal>
+          {analytics.stockDistributionByLocation.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">No active stock locations configured yet.</div>
+          ) : (
+            <div className="space-y-2.5">
+              {analytics.stockDistributionByLocation.map(loc => {
+                const pct = Math.max(4, Math.round((loc.value / maxLocVal) * 100));
+                return (
+                  <div key={loc.locationId} className="space-y-1 text-xs">
+                    <div className="flex justify-between">
+                      <span className="font-medium text-slate-800">
+                        {loc.locationName}{' '}
+                        <span className="text-[11px] text-slate-400 capitalize">({loc.locationType.replace('_', ' ')})</span>
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {formatINR(loc.value)} · {formatQty(loc.qty)} units
+                      </span>
+                    </div>
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-blue-600 rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      </div>
 
-      {/* Modal: New Stock Location */}
+      {/* SECTION ROW 3: FAST MOVING & SLOW MOVING ITEMS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card className="overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              Fast Moving Items (Last 30 Days)
+            </h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {analytics.fastMovingItems.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">
+                No outbound consumption/issue movements recorded in the last 30 days.
+              </div>
+            ) : (
+              analytics.fastMovingItems.map(f => (
+                <div key={f.item.id} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">{f.item.name}</div>
+                    <div className="text-[11px] font-mono text-slate-400">
+                      {f.item.item_code} · {f.txCount} outbound txns
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-emerald-700">
+                      {formatQty(f.qtyMoved)} {f.item.uom}
+                    </div>
+                    <div className="text-[11px] text-slate-500">{formatINR(f.valueMoved)}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <TrendingDown className="w-4 h-4 text-slate-500" />
+              Slow / Non-Moving Items (Last 30 Days)
+            </h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {analytics.slowMovingItems.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No active items to evaluate.</div>
+            ) : (
+              analytics.slowMovingItems.map(s => (
+                <div key={s.item.id} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">{s.item.name}</div>
+                    <div className="text-[11px] font-mono text-slate-400">{s.item.item_code}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-slate-700">
+                      {formatQty(s.qtyMoved)} {s.item.uom} moved
+                    </div>
+                    <div className="text-[11px] text-slate-400">Rate: {formatINR(s.item.purchase_rate)}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* SECTION ROW 4: RECENT STOCK MOVEMENTS & RECENT GOODS RECEIPTS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card className="overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Recent Stock Movements
+            </h2>
+            <Link to="/inventory/ledger" className="text-xs font-semibold text-emerald-700 hover:underline">
+              Full Ledger →
+            </Link>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {analytics.recentMovements.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No stock movements posted yet.</div>
+            ) : (
+              analytics.recentMovements.map(m => (
+                <div key={m.id} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {m.item_code} · {m.item_name}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {m.movement_date} · {MOVEMENT_TYPE_LABELS[m.transaction_type]} · {m.location_name}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`font-bold ${m.direction === 'in' ? 'text-emerald-700' : 'text-rose-700'}`}>
+                      {m.direction === 'in' ? '+' : '-'}
+                      {formatQty(m.quantity)} {m.uom}
+                    </div>
+                    <div className="text-[11px] text-slate-500">Bal: {formatQty(m.running_balance)}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Recent Goods Receipts (GRN)
+            </h2>
+            <Link to="/inventory/inward" className="text-xs font-semibold text-emerald-700 hover:underline">
+              Inward & PO →
+            </Link>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {analytics.recentGoodsReceipts.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No Goods Receipts posted yet.</div>
+            ) : (
+              analytics.recentGoodsReceipts.map(g => (
+                <div key={g.id} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {g.grn_number} · {g.vendor_name || g.receipt_type.replace('_', ' ')}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {g.received_date} · {g.location_name}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-slate-900">{formatINR(g.total_amount)}</div>
+                    <Badge variant={g.status === 'posted' ? 'success' : 'warning'} size="sm">
+                      {g.status === 'posted' ? 'Posted' : 'Pending'}
+                    </Badge>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* Add Inventory Item Modal (Shared full Item Master Form) */}
+      <ItemFormModal
+        isOpen={isNewItemModalOpen}
+        onClose={() => setIsNewItemModalOpen(false)}
+        branchId={activeBranchId}
+        userName={profile?.full_name || 'Inventory Manager'}
+        onSaved={showSuccess}
+      />
+
+      {/* Add Stock Location Modal */}
       <Modal
         isOpen={isNewLocationModalOpen}
         onClose={() => setIsNewLocationModalOpen(false)}
-        title="Add Stock Location"
-        maxWidth="xl"
+        title="Add New Stock Location / Site Store"
+        description="Configure a Main Godown, Site Store, Workshop, or Van Stock unit."
+        maxWidth="lg"
       >
         <form onSubmit={handleCreateLocation} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <Input
               label="Location Code"
+              required
               value={locCode}
               onChange={e => setLocCode(e.target.value)}
-              placeholder="e.g. LOC-GODOWN-01"
-              required
+              placeholder="e.g. GDN-01 or SITE-A"
             />
             <Select
               label="Location Type"
+              required
               value={locType}
               onChange={e => setLocType(e.target.value as LocationType)}
-              options={[
-                { value: 'main_godown', label: 'Main Godown / Central Warehouse' },
-                { value: 'site_store', label: 'Project Site Store' },
-                { value: 'workshop', label: 'Workshop / Factory' },
-                { value: 'van_stock', label: 'Mobile Van Stock' },
-                { value: 'customer_supplied', label: 'Customer Supplied Store' },
-              ]}
-            />
+            >
+              <option value="">Select Location Type...</option>
+              {LOCATION_TYPE_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
           </div>
-
           <Input
             label="Location Name"
+            required
             value={locName}
             onChange={e => setLocName(e.target.value)}
-            placeholder="e.g. Central Godown Chennai"
-            required
+            placeholder="e.g. Central Godown (Nagercoil)"
           />
-
           <Input
-            label="Address (Optional)"
+            label="Physical Address"
             value={locAddress}
             onChange={e => setLocAddress(e.target.value)}
-            placeholder="Warehouse or site address"
+            placeholder="Warehouse or site street address"
           />
-
-          <div className="flex justify-end space-x-3 pt-4 border-t border-[var(--erp-border)]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
             <Button type="button" variant="secondary" onClick={() => setIsNewLocationModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="primary" type="submit">
-              Save Location
+            <Button type="submit" variant="primary">
+              Create Location
             </Button>
           </div>
         </form>

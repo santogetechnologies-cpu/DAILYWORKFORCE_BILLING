@@ -19,6 +19,14 @@ import { InvoicesListView } from '../features/billing/InvoicesListView';
 import { RABillCreatorView } from '../features/billing/RABillCreatorView';
 import { RetentionLedgerView } from '../features/billing/RetentionLedgerView';
 import { InventoryDashboardView } from '../features/inventory/InventoryDashboardView';
+import { ItemMasterView } from '../features/inventory/ItemMasterView';
+import { StockAvailabilityView } from '../features/inventory/StockAvailabilityView';
+import { LowOutStockView } from '../features/inventory/LowOutStockView';
+import { StockInwardAndPurchaseView } from '../features/inventory/StockInwardAndPurchaseView';
+import { StockOutwardView } from '../features/inventory/StockOutwardView';
+import { StockLedgerView } from '../features/inventory/StockLedgerView';
+import { StockAdjustmentsView } from '../features/inventory/StockAdjustmentsView';
+import { StockReportsView } from '../features/inventory/StockReportsView';
 import { MaterialRequisitionsView } from '../features/inventory/MaterialRequisitionsView';
 import { StockTransfersView } from '../features/inventory/StockTransfersView';
 import { MaterialReconciliationView } from '../features/inventory/MaterialReconciliationView';
@@ -222,12 +230,84 @@ export const AppRoutes: React.FC = () => {
         } 
       />
 
-      {/* Module 07: Materials, Site Stock & Tool Registers */}
+      {/* Module 07: Materials, Enterprise Stock Management & Tool Registers */}
       <Route 
         path="/inventory" 
         element={
           <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'site_supervisor', 'worker']}>
             <InventoryDashboardView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/items" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'site_supervisor', 'worker']}>
+            <ItemMasterView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/availability" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'site_supervisor', 'worker']}>
+            <StockAvailabilityView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/low-stock" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'site_supervisor']}>
+            <LowOutStockView mode="low" />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/out-of-stock" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'site_supervisor']}>
+            <LowOutStockView mode="out" />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/inward" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'accountant']}>
+            <StockInwardAndPurchaseView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/outward" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'site_supervisor']}>
+            <StockOutwardView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/ledger" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'accountant', 'site_supervisor']}>
+            <StockLedgerView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/adjustments" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'accountant']}>
+            <StockAdjustmentsView />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/inventory/reports" 
+        element={
+          <ProtectedRoute allowedRoles={['owner_superadmin', 'superadmin', 'owner', 'manager', 'storekeeper', 'accountant']}>
+            <StockReportsView />
           </ProtectedRoute>
         } 
       />

@@ -18,8 +18,13 @@ import { inventoryService } from '../../services/inventoryService';
 import { worksService } from '../../services/worksService';
 import { StockTransfer, StockLocation, InventoryItem } from '../../types/inventory';
 import { Work } from '../../types/works';
+import { StockNavTabs } from './components/StockNavTabs';
+import { useSearchParams } from 'react-router-dom';
 
 export const StockTransfersView: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const reqIdParam = searchParams.get('reqId') || '';
+  const [linkedReqId, setLinkedReqId] = useState(reqIdParam);
   const [transfers, setTransfers] = useState<StockTransfer[]>([]);
   const [locations, setLocations] = useState<StockLocation[]>([]);
   const [items, setItems] = useState<InventoryItem[]>([]);
@@ -52,7 +57,31 @@ export const StockTransfersView: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    const unsub = inventoryService.subscribe(loadData);
+    return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!reqIdParam) return;
+    const req = inventoryService.getRequisitions().find(r => r.id === reqIdParam);
+    if (req) {
+      setLinkedReqId(req.id);
+      setSelectedWorkId(req.work_id);
+      const locs = inventoryService.getLocations();
+      const godown = locs.find(l => l.location_type === 'main_godown');
+      const siteLoc = locs.find(l => l.work_id === req.work_id || l.location_type === 'site_store');
+      if (godown) setSourceLocationId(godown.id);
+      if (siteLoc) setDestLocationId(siteLoc.id);
+      setTransferItems(
+        (req.items || []).map(it => ({
+          itemId: it.item_id,
+          quantity: it.quantity_approved || it.quantity_requested,
+        }))
+      );
+      setNotes(`Dispatch against Requisition ${req.requisition_number}`);
+      setIsNewModalOpen(true);
+    }
+  }, [reqIdParam]);
 
   const handleAddItemRow = () => {
     setTransferItems([
@@ -98,6 +127,7 @@ export const StockTransfersView: React.FC = () => {
         source_location_id: sourceLocationId,
         destination_location_id: destLocationId,
         work_id: selectedWorkId,
+        requisition_id: linkedReqId || undefined,
         transfer_date: new Date().toISOString().split('T')[0],
         transfer_type: transferType,
         vehicle_or_van: vehicle,
@@ -150,8 +180,8 @@ export const StockTransfersView: React.FC = () => {
           variant="primary" 
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            if (transferItems.length === 0 && items.length > 0) {
-              setTransferItems([{ itemId: items[0].id, quantity: 25 }]);
+            if (transferItems.length === 0) {
+              setTransferItems([{ itemId: '', quantity: 0 }]);
             }
             setIsNewModalOpen(true);
           }}
@@ -159,6 +189,8 @@ export const StockTransfersView: React.FC = () => {
           Create Stock Transfer
         </Button>
       </div>
+
+      <StockNavTabs />
 
       {/* Alerts */}
       {errorMessage && (

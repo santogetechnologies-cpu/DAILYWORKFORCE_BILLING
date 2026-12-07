@@ -16,8 +16,12 @@ import { inventoryService } from '../../services/inventoryService';
 import { worksService } from '../../services/worksService';
 import { MaterialRequisition, InventoryItem } from '../../types/inventory';
 import { Work } from '../../types/works';
+import { StockNavTabs } from './components/StockNavTabs';
+import { ArrowLeftRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export const MaterialRequisitionsView: React.FC = () => {
+  const navigate = useNavigate();
   const [requisitions, setRequisitions] = useState<MaterialRequisition[]>([]);
   const [works, setWorks] = useState<Work[]>([]);
   const [items, setItems] = useState<InventoryItem[]>([]);
@@ -42,6 +46,7 @@ export const MaterialRequisitionsView: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    return inventoryService.subscribe(loadData);
   }, []);
 
   const handleAddItemRow = () => {
@@ -121,8 +126,8 @@ export const MaterialRequisitionsView: React.FC = () => {
           variant="primary" 
           icon={<Plus className="w-4 h-4" />}
           onClick={() => {
-            if (requisitionItems.length === 0 && items.length > 0) {
-              setRequisitionItems([{ itemId: items[0].id, quantity: 20, notes: '' }]);
+            if (requisitionItems.length === 0) {
+              setRequisitionItems([{ itemId: '', quantity: 0, notes: '' }]);
             }
             setIsNewModalOpen(true);
           }}
@@ -130,6 +135,8 @@ export const MaterialRequisitionsView: React.FC = () => {
           Raise Site Requisition
         </Button>
       </div>
+
+      <StockNavTabs />
 
       {/* Requisitions List */}
       <div className="grid grid-cols-1 gap-4">
@@ -185,9 +192,24 @@ export const MaterialRequisitionsView: React.FC = () => {
                         Approve Requisition
                       </Button>
                     )}
-                    {isApproved && (
-                      <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
-                        <CheckCircle2 className="w-4 h-4" /> Approved for Godown Dispatch
+                    {req.status === 'approved' && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                          <CheckCircle2 className="w-4 h-4" /> Approved
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={<ArrowLeftRight className="w-3.5 h-3.5" />}
+                          onClick={() => navigate(`/inventory/transfers?reqId=${req.id}`)}
+                        >
+                          Dispatch Transfer
+                        </Button>
+                      </div>
+                    )}
+                    {(req.status === 'dispatched' || req.status === 'fulfilled') && (
+                      <span className="text-xs font-semibold text-blue-700 flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                        <CheckCircle2 className="w-4 h-4" /> {req.status === 'fulfilled' ? 'Received at Site' : 'Dispatched in Transit'}
                       </span>
                     )}
                   </div>

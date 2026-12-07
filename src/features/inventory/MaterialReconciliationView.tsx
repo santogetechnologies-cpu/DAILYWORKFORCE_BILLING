@@ -13,6 +13,7 @@ import { inventoryService } from '../../services/inventoryService';
 import { worksService } from '../../services/worksService';
 import { SiteMaterialReconciliation, InventoryItem } from '../../types/inventory';
 import { Work } from '../../types/works';
+import { StockNavTabs } from './components/StockNavTabs';
 
 export const MaterialReconciliationView: React.FC = () => {
   const [reconciliations, setReconciliations] = useState<SiteMaterialReconciliation[]>([]);
@@ -41,6 +42,7 @@ export const MaterialReconciliationView: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    return inventoryService.subscribe(loadData);
   }, []);
 
   // Compute live verification in modal
@@ -106,6 +108,8 @@ export const MaterialReconciliationView: React.FC = () => {
           Record Reconciliation
         </Button>
       </div>
+
+      <StockNavTabs />
 
       {/* Reconciliation Equation Banner */}
       <Card className="p-4 bg-gradient-to-r from-navy-900 to-slate-900 text-white border-none shadow-md">
