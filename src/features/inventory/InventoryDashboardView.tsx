@@ -5,7 +5,9 @@ import {
   AlertTriangle, 
   Wrench, 
   Plus, 
-  Search
+  Search,
+  CheckCircle2,
+  MapPin
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -13,9 +15,14 @@ import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
-import { InventoryItem, StockLocation, StockBalance, ItemCategory } from '../../types/inventory';
+import { InventoryItem, StockLocation, StockBalance, ItemCategory, LocationType } from '../../types/inventory';
+import { useAuth } from '../../context/AuthContext';
+import { isOwnerOrSuperadmin } from '../../types/auth';
 
 export const InventoryDashboardView: React.FC = () => {
+  const { branchId, role, profile } = useAuth();
+  const isSuperAdmin = isOwnerOrSuperadmin(role);
+
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [locations, setLocations] = useState<StockLocation[]>([]);
   const [balances, setBalances] = useState<StockBalance[]>([]);
@@ -23,8 +30,10 @@ export const InventoryDashboardView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isNewItemModalOpen, setIsNewItemModalOpen] = useState(false);
+  const [isNewLocationModalOpen, setIsNewLocationModalOpen] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Form State
+  // Item Form State
   const [itemCode, setItemCode] = useState('');
   const [itemName, setItemName] = useState('');
   const [category, setCategory] = useState<ItemCategory>('pipes_fittings');
@@ -33,7 +42,14 @@ export const InventoryDashboardView: React.FC = () => {
   const [sellingRate, setSellingRate] = useState('');
   const [hsnCode, setHsnCode] = useState('');
   const [standardWastage, setStandardWastage] = useState('');
+  const [initialLocationId, setInitialLocationId] = useState('');
   const [initialQty, setInitialQty] = useState('');
+
+  // Location Form State
+  const [locCode, setLocCode] = useState('');
+  const [locName, setLocName] = useState('');
+  const [locType, setLocType] = useState<LocationType>('main_godown');
+  const [locAddress, setLocAddress] = useState('');
 
   const loadData = () => {
     setItems(inventoryService.getItems());
@@ -43,7 +59,14 @@ export const InventoryDashboardView: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    const unsubscribe = inventoryService.subscribe(loadData);
+    return () => unsubscribe();
   }, []);
+
+  const showSuccess = (msg: string) => {
+    setSuccessMsg(msg);
+    setTimeout(() => setSuccessMsg(null), 3500);
+  };
 
   const valuation = inventoryService.getInventoryValuation();
   const lowStockList = inventoryService.getLowStockItems();
@@ -52,25 +75,29 @@ export const InventoryDashboardView: React.FC = () => {
 
   const handleCreateItem = (e: React.FormEvent) => {
     e.preventDefault();
+    const activeBranchId = isSuperAdmin
+      ? (branchId && branchId !== 'ALL' ? branchId : undefined)
+      : (profile?.branch_id || branchId);
+
     const createdItem = inventoryService.createItem({
+      branch_id: activeBranchId,
       item_code: itemCode.trim() || `ITM-${Date.now().toString().slice(-4)}`,
-      name: itemName,
+      name: itemName.trim(),
       category,
-      uom,
+      uom: uom.trim(),
       purchase_rate: Number(purchaseRate) || 0,
       selling_rate: Number(sellingRate) || 0,
       gst_rate_pct: 18,
-      hsn_code: hsnCode,
+      hsn_code: hsnCode.trim(),
       standard_wastage_pct: Number(standardWastage) || 0,
       is_billable: true,
       is_active: true
     });
 
-    // Seed initial balance in main godown
-    const mainGodown = locations.find(l => l.location_type === 'main_godown');
+    const targetLocId = initialLocationId || locations.find(l => l.location_type === 'main_godown')?.id || '';
     const qtyNum = Number(initialQty) || 0;
-    if (mainGodown && qtyNum > 0) {
-      inventoryService.updateStockBalance(createdItem.id, mainGodown.id, qtyNum, 10);
+    if (targetLocId && qtyNum > 0) {
+      inventoryService.updateStockBalance(createdItem.id, targetLocId, qtyNum, 10);
     }
 
     loadData();
@@ -82,18 +109,75 @@ export const InventoryDashboardView: React.FC = () => {
     setSellingRate('');
     setHsnCode('');
     setStandardWastage('');
+    setInitialLocationId('');
     setInitialQty('');
+    showSuccess(`Material item "${createdItem.name}" (${createdItem.item_code}) created successfully.`);
   };
 
-  const filteredBalances = balances.filter(b => {
-    const matchesLoc = selectedLocationId === 'all' || b.location_id === selectedLocationId;
-    const item = b.item;
-    if (!item) return false;
+  const handleCreateLocation = (e: React.FormEvent) => {
+    e.preventDefault();
+    const activeBranchId = isSuperAdmin
+      ? (branchId && branchId !== 'ALL' ? branchId : undefined)
+      : (profile?.branch_id || branchId);
+
+    const createdLoc = inventoryService.createLocation({
+      branch_id: activeBranchId,
+      location_code: locCode.trim() || `LOC-${Date.now().toString().slice(-4)}`,
+      name: locName.trim(),
+      location_type: locType,
+      address: locAddress.trim() || undefined,
+      is_active: true,
+    });
+
+    loadData();
+    setIsNewLocationModalOpen(false);
+    setLocCode('');
+    setLocName('');
+    setLocType('main_godown');
+    setLocAddress('');
+    showSuccess(`Stock location "${createdLoc.name}" created successfully.`);
+  };
+
+  const matchesItemFilters = (item: InventoryItem) => {
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          item.item_code.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesLoc && matchesCategory && matchesSearch;
-  });
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      item.name.toLowerCase().includes(q) ||
+      item.item_code.toLowerCase().includes(q);
+    return matchesCategory && matchesSearch;
+  };
+
+  type DisplayRow = {
+    rowKey: string;
+    item: InventoryItem;
+    balance?: StockBalance;
+  };
+
+  const displayRows: DisplayRow[] = (() => {
+    if (selectedLocationId !== 'all') {
+      return balances
+        .filter(b => b.location_id === selectedLocationId && b.item && matchesItemFilters(b.item))
+        .map(b => ({ rowKey: b.id, item: b.item!, balance: b }));
+    }
+
+    const rows: DisplayRow[] = [];
+    const itemIdsWithBalance = new Set<string>();
+
+    for (const bal of balances) {
+      if (bal.item && matchesItemFilters(bal.item)) {
+        rows.push({ rowKey: bal.id, item: bal.item, balance: bal });
+        itemIdsWithBalance.add(bal.item.id);
+      }
+    }
+
+    for (const item of items) {
+      if (!itemIdsWithBalance.has(item.id) && matchesItemFilters(item)) {
+        rows.push({ rowKey: `item-${item.id}`, item });
+      }
+    }
+
+    return rows;
+  })();
 
   return (
     <div className="space-y-6">
@@ -111,6 +195,13 @@ export const InventoryDashboardView: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center space-x-3">
+          <Button
+            variant="outline"
+            icon={<MapPin className="w-4 h-4" />}
+            onClick={() => setIsNewLocationModalOpen(true)}
+          >
+            Add Location
+          </Button>
           <Button 
             variant="primary" 
             icon={<Plus className="w-4 h-4" />}
@@ -120,6 +211,13 @@ export const InventoryDashboardView: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {successMsg && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -188,7 +286,7 @@ export const InventoryDashboardView: React.FC = () => {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            All Locations ({balances.length})
+            All Locations ({items.length})
           </button>
           {locations.map(loc => (
             <button
@@ -230,7 +328,10 @@ export const InventoryDashboardView: React.FC = () => {
             <option value="sanitary_fixtures">Sanitary Fixtures</option>
             <option value="tiles_flooring">Tiles & Flooring</option>
             <option value="hardware_fasteners">Hardware Fasteners</option>
+            <option value="precious_metals">Precious Metals</option>
+            <option value="fabrics_trims">Fabrics & Trims</option>
             <option value="safety_ppe">Safety PPE</option>
+            <option value="consumables">Consumables</option>
           </select>
         </div>
       </div>
@@ -251,20 +352,22 @@ export const InventoryDashboardView: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {filteredBalances.length === 0 ? (
+              {displayRows.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-6 py-8 text-center text-slate-400">
                     No material items match the selected filter criteria.
                   </td>
                 </tr>
               ) : (
-                filteredBalances.map((bal) => {
-                  const item = bal.item!;
-                  const isLow = bal.quantity_on_hand <= bal.min_reorder_level;
-                  const totalVal = bal.quantity_on_hand * item.purchase_rate;
+                displayRows.map(({ rowKey, item, balance }) => {
+                  const qtyOnHand = balance ? balance.quantity_on_hand : 0;
+                  const minReorder = balance ? balance.min_reorder_level : 0;
+                  const isUnstocked = !balance;
+                  const isLow = !isUnstocked && qtyOnHand <= minReorder;
+                  const totalVal = qtyOnHand * item.purchase_rate;
 
                   return (
-                    <tr key={bal.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={rowKey} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-6 py-4">
                         <div className="font-semibold text-slate-900">{item.name}</div>
                         <div className="text-xs text-slate-400 font-mono">{item.item_code} | HSN: {item.hsn_code || 'N/A'}</div>
@@ -275,24 +378,39 @@ export const InventoryDashboardView: React.FC = () => {
                         </Badge>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="font-medium text-slate-800">{bal.location?.name}</div>
-                        <div className="text-xs text-slate-400 capitalize">{bal.location?.location_type.replace('_', ' ')}</div>
+                        {balance ? (
+                          <>
+                            <div className="font-medium text-slate-800">{balance.location?.name || 'Unknown Location'}</div>
+                            <div className="text-xs text-slate-400 capitalize">{balance.location?.location_type.replace('_', ' ')}</div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="font-medium text-slate-500">Unassigned</div>
+                            <div className="text-xs text-slate-400">Catalog Item (0 stock)</div>
+                          </>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="font-semibold text-slate-900">₹{item.purchase_rate.toLocaleString('en-IN')}</div>
-                        <div className="text-xs text-slate-400">per {item.uom}</div>
+                        <div className="text-xs text-slate-400">per {item.uom} · Sell ₹{item.selling_rate.toLocaleString('en-IN')}</div>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className={`font-bold ${isLow ? 'text-amber-600' : 'text-slate-900'}`}>
-                          {bal.quantity_on_hand} {item.uom}
+                        <div className={`font-bold ${isUnstocked ? 'text-slate-500' : isLow ? 'text-amber-600' : 'text-slate-900'}`}>
+                          {qtyOnHand} {item.uom}
                         </div>
-                        <div className="text-xs text-slate-400">Min: {bal.min_reorder_level} {item.uom}</div>
+                        <div className="text-xs text-slate-400">
+                          {balance ? `Min: ${minReorder} ${item.uom}` : `Wastage: ${item.standard_wastage_pct}%`}
+                        </div>
                       </td>
                       <td className="px-6 py-4 text-right font-bold text-slate-900">
                         ₹{totalVal.toLocaleString('en-IN')}
                       </td>
                       <td className="px-6 py-4 text-center">
-                        {isLow ? (
+                        {isUnstocked ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                            Catalog Only
+                          </span>
+                        ) : isLow ? (
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                             Reorder Alert
                           </span>
@@ -339,7 +457,10 @@ export const InventoryDashboardView: React.FC = () => {
                 { value: 'sanitary_fixtures', label: 'Sanitary Fixtures' },
                 { value: 'tiles_flooring', label: 'Tiles & Flooring' },
                 { value: 'hardware_fasteners', label: 'Hardware Fasteners' },
+                { value: 'precious_metals', label: 'Precious Metals' },
+                { value: 'fabrics_trims', label: 'Fabrics & Trims' },
                 { value: 'safety_ppe', label: 'Safety PPE' },
+                { value: 'consumables', label: 'Consumables' },
               ]}
             />
           </div>
@@ -401,12 +522,94 @@ export const InventoryDashboardView: React.FC = () => {
             />
           </div>
 
+          {locations.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <Select
+                label="Opening Stock Location (Optional)"
+                value={initialLocationId}
+                onChange={e => setInitialLocationId(e.target.value)}
+                options={[
+                  { value: '', label: 'Select stock location...' },
+                  ...locations.map(l => ({
+                    value: l.id,
+                    label: `${l.name} (${l.location_type.replace('_', ' ')})`,
+                  })),
+                ]}
+              />
+              <Input
+                label="Opening Stock Quantity (Optional)"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="Enter opening qty"
+                value={initialQty}
+                onChange={e => setInitialQty(e.target.value)}
+              />
+            </div>
+          )}
+
           <div className="flex justify-end space-x-3 pt-4 border-t border-[var(--erp-border)]">
             <Button type="button" variant="secondary" onClick={() => setIsNewItemModalOpen(false)}>
               Cancel
             </Button>
             <Button variant="primary" type="submit">
               Save Item Master
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal: New Stock Location */}
+      <Modal
+        isOpen={isNewLocationModalOpen}
+        onClose={() => setIsNewLocationModalOpen(false)}
+        title="Add Stock Location"
+        maxWidth="xl"
+      >
+        <form onSubmit={handleCreateLocation} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Input
+              label="Location Code"
+              value={locCode}
+              onChange={e => setLocCode(e.target.value)}
+              placeholder="e.g. LOC-GODOWN-01"
+              required
+            />
+            <Select
+              label="Location Type"
+              value={locType}
+              onChange={e => setLocType(e.target.value as LocationType)}
+              options={[
+                { value: 'main_godown', label: 'Main Godown / Central Warehouse' },
+                { value: 'site_store', label: 'Project Site Store' },
+                { value: 'workshop', label: 'Workshop / Factory' },
+                { value: 'van_stock', label: 'Mobile Van Stock' },
+                { value: 'customer_supplied', label: 'Customer Supplied Store' },
+              ]}
+            />
+          </div>
+
+          <Input
+            label="Location Name"
+            value={locName}
+            onChange={e => setLocName(e.target.value)}
+            placeholder="e.g. Central Godown Chennai"
+            required
+          />
+
+          <Input
+            label="Address (Optional)"
+            value={locAddress}
+            onChange={e => setLocAddress(e.target.value)}
+            placeholder="Warehouse or site address"
+          />
+
+          <div className="flex justify-end space-x-3 pt-4 border-t border-[var(--erp-border)]">
+            <Button type="button" variant="secondary" onClick={() => setIsNewLocationModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" type="submit">
+              Save Location
             </Button>
           </div>
         </form>
