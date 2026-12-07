@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select, Textarea } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { vendorService } from '../../services/vendorService';
@@ -194,37 +194,36 @@ export const SubcontractOrdersView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Issue Subcontract Work Order"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateOrder} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Target Project</label>
-              <select
-                value={workId}
-                onChange={e => setWorkId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select work project...</option>
-                {works.map(w => (
-                  <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Assigned Subcontractor</label>
-              <select
-                value={vendorId}
-                onChange={e => setVendorId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select subcontractor...</option>
-                {vendors.map(v => (
-                  <option key={v.id} value={v.id}>{v.name} ({v.vendor_code})</option>
-                ))}
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Target Project"
+              value={workId}
+              onChange={e => setWorkId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select work project...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
+            />
+            <Select
+              label="Assigned Subcontractor"
+              value={vendorId}
+              onChange={e => setVendorId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select subcontractor...' },
+                ...vendors.map(v => ({
+                  value: v.id,
+                  label: `${v.name} (${v.vendor_code})`,
+                })),
+              ]}
+            />
           </div>
 
           <Input
@@ -235,19 +234,16 @@ export const SubcontractOrdersView: React.FC = () => {
             required
           />
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Scope of Subcontract Work</label>
-            <textarea
-              value={scopeOfWork}
-              onChange={e => setScopeOfWork(e.target.value)}
-              rows={3}
-              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600"
-              placeholder="Detailed technical specifications, equipment required and site responsibilities..."
-              required
-            />
-          </div>
+          <Textarea
+            label="Scope of Subcontract Work"
+            value={scopeOfWork}
+            onChange={e => setScopeOfWork(e.target.value)}
+            rows={3}
+            placeholder="Detailed technical specifications, equipment required and site responsibilities..."
+            required
+          />
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <Input
               label="Order Value (₹)"
               type="number"
@@ -279,7 +275,7 @@ export const SubcontractOrdersView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Commencement Date"
               type="date"

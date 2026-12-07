@@ -286,6 +286,7 @@ export const PrintingJobOrderView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Create Commercial Printing & Packaging Job"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateOrder} className="space-y-4">
           <div>
@@ -293,7 +294,7 @@ export const PrintingJobOrderView: React.FC = () => {
               Select Central Work Order
             </label>
             <select
-              className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
+              className="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm"
               value={workId}
               onChange={e => setWorkId(e.target.value)}
               required
@@ -307,7 +308,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Product Title / Category
@@ -336,7 +337,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Trimmed Cut Size (Inches)
@@ -359,7 +360,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Quantity (Copies)
@@ -399,7 +400,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Paper Substrate
@@ -443,7 +444,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 CTP Plates Count
@@ -489,7 +490,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Impression Rate / 1k (₹)
@@ -514,7 +515,7 @@ export const PrintingJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Finishing / Die-Punch Cost (₹)

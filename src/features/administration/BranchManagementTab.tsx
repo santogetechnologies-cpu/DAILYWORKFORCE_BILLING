@@ -758,6 +758,7 @@ export const BranchManagementTab: React.FC = () => {
         isOpen={isAddModalOpen}
         onClose={() => !addLoading && setIsAddModalOpen(false)}
         title="Add New Operating Branch"
+        maxWidth="xl"
       >
         <form onSubmit={handleSubmitAdd} className="space-y-4">
           {addError && (
@@ -804,7 +805,7 @@ export const BranchManagementTab: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
               <Input
@@ -851,7 +852,7 @@ export const BranchManagementTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 GSTIN / State Tax ID <span className="text-slate-400 font-normal">(Optional)</span>
@@ -868,7 +869,7 @@ export const BranchManagementTab: React.FC = () => {
               <select
                 value={addForm.is_active ? 'active' : 'inactive'}
                 onChange={e => setAddForm(prev => ({ ...prev, is_active: e.target.value === 'active' }))}
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-brand-500 font-medium"
+                className="w-full min-h-[40px] px-3.5 py-2 text-sm bg-[var(--erp-bg-card)] border border-[var(--erp-border)] rounded-xl focus:outline-none focus:border-[var(--erp-emerald)] font-medium"
               >
                 <option value="active">Active (Operational immediately)</option>
                 <option value="inactive">Inactive (Disabled temporarily)</option>
@@ -904,6 +905,7 @@ export const BranchManagementTab: React.FC = () => {
         isOpen={isEditModalOpen}
         onClose={() => !editLoading && setIsEditModalOpen(false)}
         title={`Edit Branch: ${editingBranch?.name}`}
+        maxWidth="xl"
       >
         <form onSubmit={handleSubmitEdit} className="space-y-4">
           {editError && (
@@ -949,7 +951,7 @@ export const BranchManagementTab: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
               <Input

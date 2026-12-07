@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { measurementsService } from '../../services/measurementsService';
@@ -271,24 +271,24 @@ export const HandoverCertificatesView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Draft Handover Certificate"
+        maxWidth="xl"
       >
         <form onSubmit={handleCreateHandover} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Work Project</label>
-            <select
-              value={workId}
-              onChange={e => setWorkId(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              required
-            >
-              <option value="">Select work project...</option>
-              {works.map(w => (
-                <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Work Project"
+            value={workId}
+            onChange={e => setWorkId(e.target.value)}
+            required
+            options={[
+              { value: '', label: 'Select work project...' },
+              ...works.map(w => ({
+                value: w.id,
+                label: `${w.work_number} - ${w.title}`,
+              })),
+            ]}
+          />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Handover Date"
               type="date"

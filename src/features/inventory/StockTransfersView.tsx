@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
@@ -302,68 +302,64 @@ export const StockTransfersView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Dispatch Stock Transfer"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateTransfer} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Source Location</label>
-              <select
-                value={sourceLocationId}
-                onChange={e => setSourceLocationId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select source location...</option>
-                {locations.map(l => (
-                  <option key={l.id} value={l.id}>{l.name} ({l.location_type})</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Destination Location</label>
-              <select
-                value={destLocationId}
-                onChange={e => setDestLocationId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select destination location...</option>
-                {locations.map(l => (
-                  <option key={l.id} value={l.id}>{l.name} ({l.location_type})</option>
-                ))}
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Source Location"
+              value={sourceLocationId}
+              onChange={e => setSourceLocationId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select source location...' },
+                ...locations.map(l => ({
+                  value: l.id,
+                  label: `${l.name} (${l.location_type})`,
+                })),
+              ]}
+            />
+            <Select
+              label="Destination Location"
+              value={destLocationId}
+              onChange={e => setDestLocationId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select destination location...' },
+                ...locations.map(l => ({
+                  value: l.id,
+                  label: `${l.name} (${l.location_type})`,
+                })),
+              ]}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Transfer Type</label>
-              <select
-                value={transferType}
-                onChange={e => setTransferType(e.target.value as any)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="store_to_site">Store to Site Dispatch</option>
-                <option value="site_to_site">Site to Site Transfer</option>
-                <option value="site_to_store_return">Site Return to Main Godown</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Linked Work / Project</label>
-              <select
-                value={selectedWorkId}
-                onChange={e => setSelectedWorkId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="">Select work project...</option>
-                {works.map(w => (
-                  <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-                ))}
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Transfer Type"
+              value={transferType}
+              onChange={e => setTransferType(e.target.value as any)}
+              options={[
+                { value: 'store_to_site', label: 'Store to Site Dispatch' },
+                { value: 'site_to_site', label: 'Site to Site Transfer' },
+                { value: 'site_to_store_return', label: 'Site Return to Main Godown' },
+              ]}
+            />
+            <Select
+              label="Linked Work / Project"
+              value={selectedWorkId}
+              onChange={e => setSelectedWorkId(e.target.value)}
+              options={[
+                { value: '', label: 'Select work project...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Vehicle / Van Reg. No"
               value={vehicle}

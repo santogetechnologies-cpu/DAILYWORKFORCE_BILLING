@@ -656,9 +656,10 @@ export const ServicesDashboardView: React.FC = () => {
         isOpen={isNewTicketOpen}
         onClose={() => setIsNewTicketOpen(false)}
         title="Dispatch Field Service Call Ticket"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateTicket} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Customer
@@ -704,7 +705,7 @@ export const ServicesDashboardView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Service Trade Type
@@ -751,7 +752,7 @@ export const ServicesDashboardView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Site Location & Plant Room
@@ -776,7 +777,7 @@ export const ServicesDashboardView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Assigned Technician / Lead
@@ -963,6 +964,7 @@ export const ServicesDashboardView: React.FC = () => {
         isOpen={isNewAMCOpen}
         onClose={() => setIsNewAMCOpen(false)}
         title="Establish Annual Maintenance Contract (AMC)"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateAMC} className="space-y-4">
           <div>
@@ -1007,7 +1009,7 @@ export const ServicesDashboardView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Start Date
@@ -1032,7 +1034,7 @@ export const ServicesDashboardView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Billing Frequency
@@ -1090,9 +1092,10 @@ export const ServicesDashboardView: React.FC = () => {
         isOpen={isNewWarrantyOpen}
         onClose={() => setIsNewWarrantyOpen(false)}
         title="Register Defect Liability Warranty Claim"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateWarranty} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Linked Work / Project
@@ -1152,7 +1155,7 @@ export const ServicesDashboardView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Root Cause

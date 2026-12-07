@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { vendorService } from '../../services/vendorService';
@@ -260,31 +260,30 @@ export const VendorsDirectoryView: React.FC = () => {
         isOpen={isNewVendorModalOpen}
         onClose={() => setIsNewVendorModalOpen(false)}
         title="Register New Commercial Vendor / Subcontractor"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateVendor} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Vendor Code"
               value={vendorCode}
               onChange={e => setVendorCode(e.target.value)}
               placeholder="VEN-003"
             />
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Partner Type</label>
-              <select
-                value={vendorType}
-                onChange={e => setVendorType(e.target.value as any)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="subcontractor">Subcontractor (Labour + Equipment)</option>
-                <option value="material_supplier">Material Supplier (Raw Materials)</option>
-                <option value="equipment_rental">Equipment & Machinery Rental</option>
-                <option value="transport_logistics">Transport & Logistics</option>
-              </select>
-            </div>
+            <Select
+              label="Partner Type"
+              value={vendorType}
+              onChange={e => setVendorType(e.target.value as any)}
+              options={[
+                { value: 'subcontractor', label: 'Subcontractor (Labour + Equipment)' },
+                { value: 'material_supplier', label: 'Material Supplier (Raw Materials)' },
+                { value: 'equipment_rental', label: 'Equipment & Machinery Rental' },
+                { value: 'transport_logistics', label: 'Transport & Logistics' },
+              ]}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Trade / Brand Name"
               value={name}
@@ -300,7 +299,7 @@ export const VendorsDirectoryView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <Input
               label="Specialized Trade"
               value={trade}
@@ -322,7 +321,7 @@ export const VendorsDirectoryView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <Input
               label="GSTIN"
               value={gstin}
@@ -344,28 +343,26 @@ export const VendorsDirectoryView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">TDS Section</label>
-              <select
-                value={tdsSection}
-                onChange={e => {
-                  const sec = e.target.value;
-                  setTdsSection(sec);
-                  if (sec === '194C') setTdsRate('2');
-                  if (sec === '194J') setTdsRate('10');
-                  if (sec === 'none') setTdsRate('0');
-                  if (!sec) setTdsRate('');
-                }}
-                required
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="">Select TDS section...</option>
-                <option value="194C">Section 194C (Contractor: 1% / 2%)</option>
-                <option value="194J">Section 194J (Technical Services: 10%)</option>
-                <option value="none">Exempt (0% TDS)</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <Select
+              label="TDS Section"
+              value={tdsSection}
+              onChange={e => {
+                const sec = e.target.value;
+                setTdsSection(sec);
+                if (sec === '194C') setTdsRate('2');
+                if (sec === '194J') setTdsRate('10');
+                if (sec === 'none') setTdsRate('0');
+                if (!sec) setTdsRate('');
+              }}
+              required
+              options={[
+                { value: '', label: 'Select TDS section...' },
+                { value: '194C', label: 'Section 194C (Contractor: 1% / 2%)' },
+                { value: '194J', label: 'Section 194J (Technical Services: 10%)' },
+                { value: 'none', label: 'Exempt (0% TDS)' },
+              ]}
+            />
             <Input
               label="TDS Rate (%)"
               type="number"

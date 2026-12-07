@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
 import { worksService } from '../../services/worksService';
@@ -224,37 +224,36 @@ export const MaterialReconciliationView: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Record Site Material Reconciliation Audit"
+        maxWidth="2xl"
       >
         <form onSubmit={handleRecordReconciliation} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Work Project</label>
-              <select
-                value={workId}
-                onChange={e => setWorkId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select work project...</option>
-                {works.map(w => (
-                  <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Material Item</label>
-              <select
-                value={itemId}
-                onChange={e => setItemId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select material item...</option>
-                {items.map(i => (
-                  <option key={i.id} value={i.id}>{i.name} ({i.uom})</option>
-                ))}
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Work Project"
+              value={workId}
+              onChange={e => setWorkId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select work project...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
+            />
+            <Select
+              label="Material Item"
+              value={itemId}
+              onChange={e => setItemId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select material item...' },
+                ...items.map(i => ({
+                  value: i.id,
+                  label: `${i.name} (${i.uom})`,
+                })),
+              ]}
+            />
           </div>
 
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
@@ -270,7 +269,7 @@ export const MaterialReconciliationView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Quantity Consumed in Work"
               type="number"
@@ -293,7 +292,7 @@ export const MaterialReconciliationView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Wastage / Scrap Quantity"
               type="number"

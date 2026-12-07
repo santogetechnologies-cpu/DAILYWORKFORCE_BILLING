@@ -1152,6 +1152,7 @@ export const AdministrationView: React.FC = () => {
           isOpen={isNewPeriodModalOpen}
           onClose={() => setIsNewPeriodModalOpen(false)}
           title="Create New Fiscal Period"
+          maxWidth="xl"
         >
           <form onSubmit={handleCreateNewPeriod} className="space-y-4">
             <div>
@@ -1228,9 +1229,10 @@ export const AdministrationView: React.FC = () => {
           isOpen={isEditSeriesModalOpen}
           onClose={() => setIsEditSeriesModalOpen(false)}
           title={`Configure Series: ${selectedSeries.document_type.replace('_', ' ').toUpperCase()}`}
+          maxWidth="xl"
         >
           <form onSubmit={handleSaveSeries} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Prefix
@@ -1257,7 +1259,7 @@ export const AdministrationView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Min Digits (Zero Padding)
@@ -1280,7 +1282,7 @@ export const AdministrationView: React.FC = () => {
                 <select
                   value={editYearFormat}
                   onChange={(e) => setEditYearFormat(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-brand-500 font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-1 focus:ring-brand-500 font-mono"
                 >
                   <option value="YYYY">YYYY (e.g. 2026-)</option>
                   <option value="YY">YY (e.g. 26-)</option>

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { vendorService } from '../../services/vendorService';
 import { VendorPayment, SubcontractBill, Vendor } from '../../types/vendors';
@@ -219,24 +219,22 @@ export const VendorDisbursementsView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Execute Vendor Payment Disbursement"
+        maxWidth="2xl"
       >
         <form onSubmit={handleDisbursePayment} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Select Approved Bill to Pay</label>
-            <select
-              value={billId}
-              onChange={e => setBillId(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              required
-            >
-              <option value="">Select approved bill...</option>
-              {bills.map(b => (
-                <option key={b.id} value={b.id}>
-                  {b.bill_number} - {b.vendor_name} (Balance Due: ₹{b.balance_due.toLocaleString('en-IN')})
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Select Approved Bill to Pay"
+            value={billId}
+            onChange={e => setBillId(e.target.value)}
+            required
+            options={[
+              { value: '', label: 'Select approved bill...' },
+              ...bills.map(b => ({
+                value: b.id,
+                label: `${b.bill_number} - ${b.vendor_name} (Balance Due: ₹${b.balance_due.toLocaleString('en-IN')})`,
+              })),
+            ]}
+          />
 
           {selectedBill && (
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600 flex justify-between items-center">
@@ -251,7 +249,7 @@ export const VendorDisbursementsView: React.FC = () => {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Disbursement Amount (₹)"
               type="number"
@@ -262,22 +260,20 @@ export const VendorDisbursementsView: React.FC = () => {
               onChange={e => setAmount(e.target.value)}
               required
             />
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Disbursement Mode</label>
-              <select
-                value={paymentMode}
-                onChange={e => setPaymentMode(e.target.value as any)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="bank_transfer">Bank Transfer (NEFT / RTGS / IMPS)</option>
-                <option value="cheque">Bank Cheque</option>
-                <option value="upi">Corporate UPI</option>
-                <option value="cash">Petty Cash</option>
-              </select>
-            </div>
+            <Select
+              label="Disbursement Mode"
+              value={paymentMode}
+              onChange={e => setPaymentMode(e.target.value as any)}
+              options={[
+                { value: 'bank_transfer', label: 'Bank Transfer (NEFT / RTGS / IMPS)' },
+                { value: 'cheque', label: 'Bank Cheque' },
+                { value: 'upi', label: 'Corporate UPI' },
+                { value: 'cash', label: 'Petty Cash' },
+              ]}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Bank Transaction UTR / Cheque Ref"
               value={utr}

@@ -302,6 +302,7 @@ export const TailoringJobOrderView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Create Bespoke Tailoring Job Order"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateOrder} className="space-y-4">
           <div>
@@ -309,7 +310,7 @@ export const TailoringJobOrderView: React.FC = () => {
               Select Central Work Order
             </label>
             <select
-              className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
+              className="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm"
               value={workId}
               onChange={e => setWorkId(e.target.value)}
               required
@@ -323,7 +324,7 @@ export const TailoringJobOrderView: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Garment Type
@@ -358,7 +359,7 @@ export const TailoringJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Fabric Description
@@ -390,7 +391,7 @@ export const TailoringJobOrderView: React.FC = () => {
             <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
               8-Point Anatomical Body Measurements (Inches)
             </span>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
               <div>
                 <label className="block text-[11px] text-slate-600 mb-0.5">Chest</label>
                 <Input
@@ -482,7 +483,7 @@ export const TailoringJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Base Stitching (₹)
@@ -522,7 +523,7 @@ export const TailoringJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 1st Trial Fitting Date
@@ -546,7 +547,7 @@ export const TailoringJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Master Tailor / Cutter
@@ -586,7 +587,7 @@ export const TailoringJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Lining Fabric Material

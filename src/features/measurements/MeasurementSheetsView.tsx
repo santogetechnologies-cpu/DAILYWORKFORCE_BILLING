@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { measurementsService } from '../../services/measurementsService';
@@ -297,43 +297,41 @@ export const MeasurementSheetsView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Record Detailed Measurement Sheet"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateSheet} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Work Project</label>
-              <select
-                value={workId}
-                onChange={e => setWorkId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select work project...</option>
-                {works.map(w => (
-                  <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Measurement Type</label>
-              <select
-                value={measType}
-                onChange={e => {
-                  const t = e.target.value as any;
-                  setMeasType(t);
-                  if (t === 'length') setUom('Rft');
-                  if (t === 'area') setUom('SqFt');
-                  if (t === 'volume') setUom('CuM');
-                  if (t === 'units') setUom('Nos');
-                }}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="length">Linear Length (Nos × L)</option>
-                <option value="area">Surface Area (Nos × L × B)</option>
-                <option value="volume">Volumetric (Nos × L × B × H)</option>
-                <option value="units">Piece Units (Nos)</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Work Project"
+              value={workId}
+              onChange={e => setWorkId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select work project...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
+            />
+            <Select
+              label="Measurement Type"
+              value={measType}
+              onChange={e => {
+                const t = e.target.value as any;
+                setMeasType(t);
+                if (t === 'length') setUom('Rft');
+                if (t === 'area') setUom('SqFt');
+                if (t === 'volume') setUom('CuM');
+                if (t === 'units') setUom('Nos');
+              }}
+              options={[
+                { value: 'length', label: 'Linear Length (Nos × L)' },
+                { value: 'area', label: 'Surface Area (Nos × L × B)' },
+                { value: 'volume', label: 'Volumetric (Nos × L × B × H)' },
+                { value: 'units', label: 'Piece Units (Nos)' },
+              ]}
+            />
           </div>
 
           <Input
@@ -344,7 +342,7 @@ export const MeasurementSheetsView: React.FC = () => {
             required
           />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Unit of Measurement (UOM)"
               placeholder="e.g. Rft, SqFt, CuM, Nos"

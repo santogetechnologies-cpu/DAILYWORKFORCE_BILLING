@@ -431,6 +431,7 @@ export const PayrollRunsListView: React.FC = () => {
         isOpen={isNewRunModalOpen}
         onClose={() => setIsNewRunModalOpen(false)}
         title="Initiate New Workforce Payroll Run"
+        maxWidth="xl"
       >
         <form onSubmit={handleCreateRun} className="space-y-4">
           <div>
@@ -445,7 +446,7 @@ export const PayrollRunsListView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Period Type
@@ -472,7 +473,7 @@ export const PayrollRunsListView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Start Date
@@ -517,6 +518,7 @@ export const PayrollRunsListView: React.FC = () => {
         isOpen={isNewSettlementModalOpen}
         onClose={() => setIsNewSettlementModalOpen(false)}
         title="Compute Worker Exit Settlement & Handover Clearance"
+        maxWidth="xl"
       >
         <form onSubmit={handleCreateSettlement} className="space-y-4">
           <div>
@@ -538,7 +540,7 @@ export const PayrollRunsListView: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Exit Reason
@@ -567,7 +569,7 @@ export const PayrollRunsListView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Unpaid Salary Days
@@ -594,7 +596,7 @@ export const PayrollRunsListView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Gratuity Allowance (₹)

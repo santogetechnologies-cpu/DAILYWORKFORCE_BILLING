@@ -296,6 +296,7 @@ export const JewelleryJobOrderView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Create Specialized Jewellery Job Order"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateOrder} className="space-y-4">
           <div>
@@ -303,7 +304,7 @@ export const JewelleryJobOrderView: React.FC = () => {
               Select Central Work Order
             </label>
             <select
-              className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
+              className="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm"
               value={workId}
               onChange={e => setWorkId(e.target.value)}
               required
@@ -317,13 +318,13 @@ export const JewelleryJobOrderView: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Metal Type
               </label>
               <select
-                className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
+                className="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm"
                 value={metalType}
                 onChange={e => setMetalType(e.target.value as MetalType)}
               >
@@ -361,7 +362,7 @@ export const JewelleryJobOrderView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Gross Weight (g)
@@ -403,7 +404,7 @@ export const JewelleryJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Gemstone / Pearl Details
@@ -419,7 +420,7 @@ export const JewelleryJobOrderView: React.FC = () => {
                 Assigned Karigar / Goldsmith
               </label>
               <select
-                className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md text-sm"
+                className="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm"
                 value={karigarId}
                 onChange={e => setKarigarId(e.target.value)}
               >
@@ -433,7 +434,7 @@ export const JewelleryJobOrderView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                 Wastage (KDM %)

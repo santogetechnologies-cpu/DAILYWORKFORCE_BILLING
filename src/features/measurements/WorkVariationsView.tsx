@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select, Textarea } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { measurementsService } from '../../services/measurementsService';
@@ -268,36 +268,34 @@ export const WorkVariationsView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Submit Work Variation Order"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateVariation} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Work Project</label>
-              <select
-                value={workId}
-                onChange={e => setWorkId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-                required
-              >
-                <option value="">Select work project...</option>
-                {works.map(w => (
-                  <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Variation Category</label>
-              <select
-                value={variationType}
-                onChange={e => setVariationType(e.target.value as any)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="additional_work">Additional Work (Scope Expansion)</option>
-                <option value="reduced_scope">Reduced Scope (Credit Omission)</option>
-                <option value="revised_quantity">Revised Quantity Variance</option>
-                <option value="rate_adjustment">Agreed Rate Adjustment</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Work Project"
+              value={workId}
+              onChange={e => setWorkId(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select work project...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
+            />
+            <Select
+              label="Variation Category"
+              value={variationType}
+              onChange={e => setVariationType(e.target.value as any)}
+              options={[
+                { value: 'additional_work', label: 'Additional Work (Scope Expansion)' },
+                { value: 'reduced_scope', label: 'Reduced Scope (Credit Omission)' },
+                { value: 'revised_quantity', label: 'Revised Quantity Variance' },
+                { value: 'rate_adjustment', label: 'Agreed Rate Adjustment' },
+              ]}
+            />
           </div>
 
           <Input
@@ -308,32 +306,27 @@ export const WorkVariationsView: React.FC = () => {
             required
           />
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Detailed Technical Scope Description</label>
-            <textarea
-              value={scopeDescription}
-              onChange={e => setScopeDescription(e.target.value)}
-              rows={3}
-              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600"
-              placeholder="Specify rationale, technical drawings, material changes and reasons..."
-              required
-            />
-          </div>
+          <Textarea
+            label="Detailed Technical Scope Description"
+            value={scopeDescription}
+            onChange={e => setScopeDescription(e.target.value)}
+            rows={3}
+            placeholder="Specify rationale, technical drawings, material changes and reasons..."
+            required
+          />
 
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Requested By</label>
-              <select
-                value={requestedBy}
-                onChange={e => setRequestedBy(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="customer">Customer / Client</option>
-                <option value="consultant">Project Consultant / Architect</option>
-                <option value="contractor">Contractor (Site Conditions)</option>
-                <option value="site_engineer">Site Engineer</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <Select
+              label="Requested By"
+              value={requestedBy}
+              onChange={e => setRequestedBy(e.target.value)}
+              options={[
+                { value: 'customer', label: 'Customer / Client' },
+                { value: 'consultant', label: 'Project Consultant / Architect' },
+                { value: 'contractor', label: 'Contractor (Site Conditions)' },
+                { value: 'site_engineer', label: 'Site Engineer' },
+              ]}
+            />
             <Input
               label="Estimated Direct Cost (₹)"
               type="number"

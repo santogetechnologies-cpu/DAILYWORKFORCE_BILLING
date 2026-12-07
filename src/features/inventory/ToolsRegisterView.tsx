@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
@@ -271,9 +271,10 @@ export const ToolsRegisterView: React.FC = () => {
         isOpen={isNewToolModalOpen}
         onClose={() => setIsNewToolModalOpen(false)}
         title="Register New Machinery / Tool Asset"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateTool} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Tool Asset Code"
               value={toolCode}
@@ -281,22 +282,20 @@ export const ToolsRegisterView: React.FC = () => {
               placeholder="TOOL-WLD-001"
               required
             />
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Asset Category</label>
-              <select
-                value={toolCategory}
-                onChange={e => setToolCategory(e.target.value)}
-                required
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="">Select category...</option>
-                <option value="Power Tools">Power Tools (Drills, Grinders)</option>
-                <option value="Piping Machinery">Piping Machinery (Threading, Cutters)</option>
-                <option value="Measurement Instruments">Measurement Instruments (Lasers, Levels)</option>
-                <option value="Generators & Motors">Generators & Compressors</option>
-                <option value="Safety & Scaffolding">Safety Harnesses & Ladders</option>
-              </select>
-            </div>
+            <Select
+              label="Asset Category"
+              value={toolCategory}
+              onChange={e => setToolCategory(e.target.value)}
+              required
+              options={[
+                { value: '', label: 'Select category...' },
+                { value: 'Power Tools', label: 'Power Tools (Drills, Grinders)' },
+                { value: 'Piping Machinery', label: 'Piping Machinery (Threading, Cutters)' },
+                { value: 'Measurement Instruments', label: 'Measurement Instruments (Lasers, Levels)' },
+                { value: 'Generators & Motors', label: 'Generators & Compressors' },
+                { value: 'Safety & Scaffolding', label: 'Safety Harnesses & Ladders' },
+              ]}
+            />
           </div>
 
           <Input
@@ -307,7 +306,7 @@ export const ToolsRegisterView: React.FC = () => {
             required
           />
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <Input
               label="Serial Number"
               value={serialNumber}
@@ -335,7 +334,7 @@ export const ToolsRegisterView: React.FC = () => {
           </div>
 
           <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-            <Button variant="secondary" onClick={() => setIsNewToolModalOpen(false)}>
+            <Button type="button" variant="secondary" onClick={() => setIsNewToolModalOpen(false)}>
               Cancel
             </Button>
             <Button variant="primary" type="submit">
@@ -350,50 +349,48 @@ export const ToolsRegisterView: React.FC = () => {
         isOpen={isIssueModalOpen}
         onClose={() => setIsIssueModalOpen(false)}
         title="Check Out / Issue Tool to Site or Worker"
+        maxWidth="xl"
       >
         <form onSubmit={handleIssueTool} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Select Tool</label>
-            <select
-              value={selectedToolId}
-              onChange={e => setSelectedToolId(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              required
-            >
-              <option value="">Select tool asset...</option>
-              {tools.filter(t => t.is_available).map(t => (
-                <option key={t.id} value={t.id}>{t.tool_code} - {t.name} (₹{t.daily_rental_rate}/day)</option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Select Tool"
+            value={selectedToolId}
+            onChange={e => setSelectedToolId(e.target.value)}
+            required
+            options={[
+              { value: '', label: 'Select tool asset...' },
+              ...tools.filter(t => t.is_available).map(t => ({
+                value: t.id,
+                label: `${t.tool_code} - ${t.name} (₹${t.daily_rental_rate}/day)`,
+              })),
+            ]}
+          />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Assigned Custodian Worker</label>
-              <select
-                value={issueWorkerId}
-                onChange={e => setIssueWorkerId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="">No individual worker (Site allocation)</option>
-                {workers.map(w => (
-                  <option key={w.id} value={w.id}>{w.full_name} ({w.worker_code})</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Assigned Project Work</label>
-              <select
-                value={issueWorkId}
-                onChange={e => setIssueWorkId(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="">Select work project...</option>
-                {works.map(w => (
-                  <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-                ))}
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Assigned Custodian Worker"
+              value={issueWorkerId}
+              onChange={e => setIssueWorkerId(e.target.value)}
+              options={[
+                { value: '', label: 'No individual worker (Site allocation)' },
+                ...workers.map(w => ({
+                  value: w.id,
+                  label: `${w.full_name} (${w.worker_code})`,
+                })),
+              ]}
+            />
+            <Select
+              label="Assigned Project Work"
+              value={issueWorkId}
+              onChange={e => setIssueWorkId(e.target.value)}
+              options={[
+                { value: '', label: 'Select work project...' },
+                ...works.map(w => ({
+                  value: w.id,
+                  label: `${w.work_number} - ${w.title}`,
+                })),
+              ]}
+            />
           </div>
 
           <Input
@@ -412,7 +409,7 @@ export const ToolsRegisterView: React.FC = () => {
           />
 
           <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-            <Button variant="secondary" onClick={() => setIsIssueModalOpen(false)}>
+            <Button type="button" variant="secondary" onClick={() => setIsIssueModalOpen(false)}>
               Cancel
             </Button>
             <Button variant="primary" type="submit">
@@ -427,40 +424,36 @@ export const ToolsRegisterView: React.FC = () => {
         isOpen={isReturnModalOpen}
         onClose={() => setIsReturnModalOpen(false)}
         title="Inspect & Return Tool Asset"
+        maxWidth="xl"
       >
         <form onSubmit={handleReturnTool} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Select Active Deployment</label>
-            <select
-              value={selectedAssignmentId}
-              onChange={e => setSelectedAssignmentId(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              required
-            >
-              <option value="">Select deployment...</option>
-              {activeAssignments.map(a => (
-                <option key={a.id} value={a.id}>
-                  {a.tool_code} - {a.tool_name} (Issued: {a.issued_date})
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Select Active Deployment"
+            value={selectedAssignmentId}
+            onChange={e => setSelectedAssignmentId(e.target.value)}
+            required
+            options={[
+              { value: '', label: 'Select deployment...' },
+              ...activeAssignments.map(a => ({
+                value: a.id,
+                label: `${a.tool_code} - ${a.tool_name} (Issued: ${a.issued_date})`,
+              })),
+            ]}
+          />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Condition at Return</label>
-              <select
-                value={returnCondition}
-                onChange={e => setReturnCondition(e.target.value as ToolCondition)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="good">Good Working Condition</option>
-                <option value="fair">Fair (Normal Wear & Tear)</option>
-                <option value="needs_repair">Needs Repair / Maintenance</option>
-                <option value="damaged">Damaged (Fault of Operator)</option>
-                <option value="lost">Lost / Missing</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <Select
+              label="Condition at Return"
+              value={returnCondition}
+              onChange={e => setReturnCondition(e.target.value as ToolCondition)}
+              options={[
+                { value: 'good', label: 'Good Working Condition' },
+                { value: 'fair', label: 'Fair (Normal Wear & Tear)' },
+                { value: 'needs_repair', label: 'Needs Repair / Maintenance' },
+                { value: 'damaged', label: 'Damaged (Fault of Operator)' },
+                { value: 'lost', label: 'Lost / Missing' },
+              ]}
+            />
             <Input
               label="Damage Recovery Fee (₹)"
               type="number"

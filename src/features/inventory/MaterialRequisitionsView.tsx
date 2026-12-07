@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
@@ -238,24 +238,24 @@ export const MaterialRequisitionsView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Raise Material Requisition for Work Site"
+        maxWidth="xl"
       >
         <form onSubmit={handleCreateRequisition} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Target Project / Work</label>
-            <select
-              value={selectedWorkId}
-              onChange={e => setSelectedWorkId(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              required
-            >
-              <option value="">Select work project...</option>
-              {works.map(w => (
-                <option key={w.id} value={w.id}>{w.work_number} - {w.title}</option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Target Project / Work"
+            value={selectedWorkId}
+            onChange={e => setSelectedWorkId(e.target.value)}
+            required
+            options={[
+              { value: '', label: 'Select work project...' },
+              ...works.map(w => ({
+                value: w.id,
+                label: `${w.work_number} - ${w.title}`,
+              })),
+            ]}
+          />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Required By Date"
               type="date"
@@ -263,18 +263,16 @@ export const MaterialRequisitionsView: React.FC = () => {
               onChange={e => setRequiredByDate(e.target.value)}
               required
             />
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Urgency Level</label>
-              <select
-                value={urgency}
-                onChange={e => setUrgency(e.target.value as any)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="normal">Normal (Standard Delivery)</option>
-                <option value="urgent">Urgent (Site Blocking)</option>
-                <option value="low">Low (Buffer Stock)</option>
-              </select>
-            </div>
+            <Select
+              label="Urgency Level"
+              value={urgency}
+              onChange={e => setUrgency(e.target.value as any)}
+              options={[
+                { value: 'normal', label: 'Normal (Standard Delivery)' },
+                { value: 'urgent', label: 'Urgent (Site Blocking)' },
+                { value: 'low', label: 'Low (Buffer Stock)' },
+              ]}
+            />
           </div>
 
           <Input

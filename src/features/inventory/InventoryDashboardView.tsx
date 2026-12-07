@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { inventoryService } from '../../services/inventoryService';
@@ -316,46 +316,45 @@ export const InventoryDashboardView: React.FC = () => {
         isOpen={isNewItemModalOpen}
         onClose={() => setIsNewItemModalOpen(false)}
         title="Add New Inventory Master Item"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateItem} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Item Code (SKU)"
               value={itemCode}
               onChange={e => setItemCode(e.target.value)}
-              placeholder="MAT-PLY-019"
+              placeholder="e.g. MAT-PLY-019"
               required
             />
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
-              <select
-                value={category}
-                onChange={e => setCategory(e.target.value as ItemCategory)}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              >
-                <option value="pipes_fittings">Pipes & Fittings</option>
-                <option value="electrical_wiring">Electrical Wiring</option>
-                <option value="lumber_wood">Lumber & Wood</option>
-                <option value="paints_chemicals">Paints & Chemicals</option>
-                <option value="sanitary_fixtures">Sanitary Fixtures</option>
-                <option value="tiles_flooring">Tiles & Flooring</option>
-                <option value="hardware_fasteners">Hardware Fasteners</option>
-                <option value="safety_ppe">Safety PPE</option>
-              </select>
-            </div>
+            <Select
+              label="Category"
+              value={category}
+              onChange={e => setCategory(e.target.value as ItemCategory)}
+              options={[
+                { value: 'pipes_fittings', label: 'Pipes & Fittings' },
+                { value: 'electrical_wiring', label: 'Electrical Wiring' },
+                { value: 'lumber_wood', label: 'Lumber & Wood' },
+                { value: 'paints_chemicals', label: 'Paints & Chemicals' },
+                { value: 'sanitary_fixtures', label: 'Sanitary Fixtures' },
+                { value: 'tiles_flooring', label: 'Tiles & Flooring' },
+                { value: 'hardware_fasteners', label: 'Hardware Fasteners' },
+                { value: 'safety_ppe', label: 'Safety PPE' },
+              ]}
+            />
           </div>
 
           <Input
             label="Item Description"
             value={itemName}
             onChange={e => setItemName(e.target.value)}
-            placeholder="19mm Marine Grade Waterproof Plywood 8x4"
+            placeholder="e.g. 19mm Marine Grade Waterproof Plywood 8x4"
             required
           />
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <Input
-              label="Unit of Measurement (UOM)"
+              label="Unit (UOM)"
               value={uom}
               onChange={e => setUom(e.target.value)}
               placeholder="Nos, Rft, SqFt, Bags"
@@ -366,7 +365,7 @@ export const InventoryDashboardView: React.FC = () => {
               type="number"
               min="0"
               step="any"
-              placeholder="Enter purchase rate"
+              placeholder="Enter rate"
               value={purchaseRate}
               onChange={e => setPurchaseRate(e.target.value)}
               required
@@ -376,19 +375,19 @@ export const InventoryDashboardView: React.FC = () => {
               type="number"
               min="0"
               step="any"
-              placeholder="Enter selling rate"
+              placeholder="Enter rate"
               value={sellingRate}
               onChange={e => setSellingRate(e.target.value)}
               required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="HSN Code"
               value={hsnCode}
               onChange={e => setHsnCode(e.target.value)}
-              placeholder="4412"
+              placeholder="e.g. 4412"
             />
             <Input
               label="Standard Wastage Allowance (%)"
@@ -402,8 +401,8 @@ export const InventoryDashboardView: React.FC = () => {
             />
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-slate-200">
-            <Button variant="secondary" onClick={() => setIsNewItemModalOpen(false)}>
+          <div className="flex justify-end space-x-3 pt-4 border-t border-[var(--erp-border)]">
+            <Button type="button" variant="secondary" onClick={() => setIsNewItemModalOpen(false)}>
               Cancel
             </Button>
             <Button variant="primary" type="submit">

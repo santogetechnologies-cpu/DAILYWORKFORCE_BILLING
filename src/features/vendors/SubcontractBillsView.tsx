@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, Select } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { vendorService } from '../../services/vendorService';
@@ -301,24 +301,24 @@ export const SubcontractBillsView: React.FC = () => {
         isOpen={isNewModalOpen}
         onClose={() => setIsNewModalOpen(false)}
         title="Submit Subcontractor Bill for Site Work"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateBill} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Subcontract Work Order</label>
-            <select
-              value={orderId}
-              onChange={e => setOrderId(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-600 bg-white"
-              required
-            >
-              <option value="">Select subcontract order...</option>
-              {orders.map(o => (
-                <option key={o.id} value={o.id}>{o.order_number} - {o.title} ({o.vendor_name})</option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Subcontract Work Order"
+            value={orderId}
+            onChange={e => setOrderId(e.target.value)}
+            required
+            options={[
+              { value: '', label: 'Select subcontract order...' },
+              ...orders.map(o => ({
+                value: o.id,
+                label: `${o.order_number} - ${o.title} (${o.vendor_name})`,
+              })),
+            ]}
+          />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <Input
               label="Vendor Invoice / Bill No"
               value={billNumber}
@@ -335,7 +335,7 @@ export const SubcontractBillsView: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <Input
               label="Gross Work Done (₹)"
               type="number"
