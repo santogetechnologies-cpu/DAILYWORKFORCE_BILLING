@@ -377,7 +377,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
       icon: Receipt,
       subItems: [
         { name: 'Invoices Register', path: '/billing', icon: Receipt },
-        { name: 'Create RA Bill', path: '/billing/new', icon: Plus },
         { name: 'Retention Ledger', path: '/billing/retention', icon: ShieldCheck },
       ],
     },
