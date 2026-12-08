@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
     } else if (notif.reference_entity === 'expenses') {
       navigate('/expenses');
     } else if (notif.reference_entity === 'materials' || notif.reference_entity === 'inventory') {
-      navigate('/materials');
+      navigate('/inventory');
     } else if (notif.reference_entity === 'billing' || notif.reference_entity === 'invoices') {
       navigate('/billing');
     } else if (notif.reference_entity === 'admin') {

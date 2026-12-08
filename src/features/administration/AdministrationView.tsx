@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   ShieldCheck,
   Lock,
@@ -11,12 +12,13 @@ import {
   Filter,
   Plus,
   RefreshCw,
-  Terminal,
   ChevronDown,
   ChevronUp,
   AlertCircle,
   Users,
-  Building2
+  Building2,
+  BarChart3,
+  Settings
 } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -28,6 +30,8 @@ import { adminService } from '../../services/adminService';
 import { UserManagementTab } from './UserManagementTab';
 import { PermissionMatrixTab } from './PermissionMatrixTab';
 import { BranchManagementTab } from './BranchManagementTab';
+import { ReportsCenterTab } from './ReportsCenterTab';
+import { SystemSettingsTab } from './SystemSettingsTab';
 import { useAuth } from '../../context/AuthContext';
 import { isOwnerOrSuperadmin } from '../../types/auth';
 import {
@@ -39,10 +43,26 @@ import {
   AlertSeverity
 } from '../../types/administration';
 
+type AdminTabKey = 'reports' | 'settings' | 'users' | 'matrix' | 'branches' | 'locks' | 'series' | 'audit' | 'notifications';
+
 export const AdministrationView: React.FC = () => {
   const { role } = useAuth();
   const isSuperAdmin = isOwnerOrSuperadmin(role);
-  const [activeTab, setActiveTab] = useState<'users' | 'matrix' | 'branches' | 'locks' | 'series' | 'audit' | 'notifications'>('users');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = (searchParams.get('tab') as AdminTabKey) || 'reports';
+  const [activeTab, setActiveTabState] = useState<AdminTabKey>(initialTab);
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab') as AdminTabKey | null;
+    if (paramTab && paramTab !== activeTab) {
+      setActiveTabState(paramTab);
+    }
+  }, [searchParams, activeTab]);
+
+  const setActiveTab = (tab: AdminTabKey) => {
+    setActiveTabState(tab);
+    setSearchParams({ tab }, { replace: true });
+  };
 
   // Data from service
   const [locks, setLocks] = useState<FinancialPeriodLock[]>(() => adminService.getPeriodLocks());
@@ -70,10 +90,6 @@ export const AdministrationView: React.FC = () => {
   const [newStartDate, setNewStartDate] = useState('');
   const [newEndDate, setNewEndDate] = useState('');
 
-  // Lock Testing Simulation
-  const [testDate, setTestDate] = useState('');
-  const [testResult, setTestResult] = useState<{ isLocked: boolean; periodName?: string } | null>(null);
-
   // Numbering Series Edit Modal State
   const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState<NumberingSeries | null>(null);
@@ -81,7 +97,6 @@ export const AdministrationView: React.FC = () => {
   const [editSuffix, setEditSuffix] = useState('');
   const [editMinDigits, setEditMinDigits] = useState(3);
   const [editYearFormat, setEditYearFormat] = useState<'YYYY' | 'YY' | 'NONE'>('YYYY');
-  const [generatedSample, setGeneratedSample] = useState<string | null>(null);
 
   // Refresh helper
   const reloadData = () => {
@@ -136,12 +151,6 @@ export const AdministrationView: React.FC = () => {
     setIsNewPeriodModalOpen(false);
   };
 
-  const handleRunLockTest = () => {
-    if (!testDate) return;
-    const res = adminService.isDateInLockedPeriod(testDate);
-    setTestResult(res);
-  };
-
   // Actions for Numbering Series
   const handleOpenEditSeries = (s: NumberingSeries) => {
     setSelectedSeries(s);
@@ -165,28 +174,9 @@ export const AdministrationView: React.FC = () => {
     setIsEditSeriesModalOpen(false);
   };
 
-  const handleGenerateSampleNumber = (docType: string) => {
-    const nextNum = adminService.generateNextNumber(docType);
-    setGeneratedSample(`Generated ${docType.toUpperCase()}: ${nextNum}`);
-    reloadData();
-    setTimeout(() => setGeneratedSample(null), 5000);
-  };
-
   // Actions for Notifications
   const handleMarkNotificationRead = (id: string) => {
     adminService.markNotificationRead(id);
-    reloadData();
-  };
-
-  const handleSimulateLeakageAlert = () => {
-    adminService.createNotification({
-      alert_type: 'negative_margin',
-      severity: 'critical',
-      title: 'Anti-Leakage Margin Defense Triggered',
-      message: 'Project WO-2026-003 (Prestige Highline) estimated gross margin dropped below 15.0% threshold (Current: 11.4%). Scope revision needed.',
-      reference_entity: 'works',
-      reference_id: 'WO-2026-003',
-    });
     reloadData();
   };
 
@@ -231,14 +221,14 @@ export const AdministrationView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Administration, Controls & Audit
+              Reports &amp; Administration
             </h1>
             <Badge variant="outline" className="border-teal-500 text-teal-700 bg-teal-50 text-xs font-semibold">
-              Module 12 • Enterprise Guardrails
+              Module 12 • Settings &amp; Controls
             </Badge>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Financial period locking, configurable document numbering series, immutable audit logs, and anti-leakage margin alerts.
+            Enterprise reports, system settings, role permissions, branch controls, fiscal period locks, numbering series, and immutable audit logs.
           </p>
         </div>
 
@@ -253,32 +243,11 @@ export const AdministrationView: React.FC = () => {
               New Fiscal Period
             </Button>
           )}
-          {activeTab === 'notifications' && (
-            <Button
-              variant="outline"
-              onClick={handleSimulateLeakageAlert}
-              className="text-amber-700 border-amber-300 hover:bg-amber-50"
-            >
-              <AlertTriangle className="w-4 h-4 mr-1.5 text-amber-600" />
-              Simulate Margin Alert
-            </Button>
-          )}
           <Button variant="outline" onClick={reloadData} title="Refresh data">
             <RefreshCw className="w-4 h-4" />
           </Button>
         </div>
       </div>
-
-      {/* Generated Sample Toast Banner */}
-      {generatedSample && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span className="font-semibold">{generatedSample}</span>
-          </div>
-          <span className="text-xs text-emerald-600">Counter atomically updated</span>
-        </div>
-      )}
 
       {/* Top Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -308,8 +277,81 @@ export const AdministrationView: React.FC = () => {
         />
       </div>
 
-      {/* Responsive Administration Navigation Buttons Grid (No Horizontal Scrollbar) */}
+      {/* Responsive Administration Navigation Buttons Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+        {/* 0. Enterprise Reports Center */}
+        <button
+          type="button"
+          onClick={() => setActiveTab('reports')}
+          className={`p-3.5 rounded-xl border text-left transition-all duration-150 flex items-center justify-between gap-3 shadow-2xs group cursor-pointer ${
+            activeTab === 'reports'
+              ? 'bg-emerald-50/80 border-emerald-600 shadow-sm ring-1 ring-emerald-600/30'
+              : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 text-slate-700'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                activeTab === 'reports'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100'
+              }`}
+            >
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div
+                className={`text-xs tracking-tight ${
+                  activeTab === 'reports' ? 'font-bold text-emerald-950' : 'font-semibold text-slate-800'
+                }`}
+              >
+                Reports Center
+              </div>
+              <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                Sales, P&amp;L, GST/TDS, Workforce
+              </div>
+            </div>
+          </div>
+          <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700 font-bold border border-emerald-200">
+            11 Reports
+          </span>
+        </button>
+
+        {/* 0.5 System Configuration */}
+        <button
+          type="button"
+          onClick={() => setActiveTab('settings')}
+          className={`p-3.5 rounded-xl border text-left transition-all duration-150 flex items-center justify-between gap-3 shadow-2xs group cursor-pointer ${
+            activeTab === 'settings'
+              ? 'bg-slate-100 border-slate-700 shadow-sm ring-1 ring-slate-700/20'
+              : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 text-slate-700'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                activeTab === 'settings'
+                  ? 'bg-slate-800 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 group-hover:bg-slate-200'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div
+                className={`text-xs tracking-tight ${
+                  activeTab === 'settings' ? 'font-bold text-slate-950' : 'font-semibold text-slate-800'
+                }`}
+              >
+                System Configuration
+              </div>
+              <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                Margins, GST, TDS, PF/ESI, OT
+              </div>
+            </div>
+          </div>
+        </button>
+
         {/* 1. User Management & RBAC */}
         <button
           type="button"
@@ -377,12 +419,12 @@ export const AdministrationView: React.FC = () => {
                 Role Permissions Matrix
               </div>
               <div className="text-[10px] text-slate-400 mt-0.5 truncate">
-                PDF Section 9.2 (A–I)
+                Role access controls
               </div>
             </div>
           </div>
           <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-bold border border-indigo-200">
-            PDF 9.2 (A–I)
+            RBAC
           </span>
         </button>
 
@@ -586,12 +628,18 @@ export const AdministrationView: React.FC = () => {
       </div>
 
       {/* ========================================================================= */}
+      {/* TAB: REPORTS CENTER & SYSTEM SETTINGS                                     */}
+      {/* ========================================================================= */}
+      {activeTab === 'reports' && <ReportsCenterTab />}
+      {activeTab === 'settings' && <SystemSettingsTab />}
+
+      {/* ========================================================================= */}
       {/* TAB 0: SUPER ADMIN USER MANAGEMENT & RBAC                                */}
       {/* ========================================================================= */}
       {activeTab === 'users' && <UserManagementTab />}
 
       {/* ========================================================================= */}
-      {/* TAB 0.5: PDF SECTION 9.2 ROLE & PERMISSIONS MATRIX                        */}
+      {/* TAB 0.5: ROLE & PERMISSIONS MATRIX                                        */}
       {/* ========================================================================= */}
       {activeTab === 'matrix' && <PermissionMatrixTab />}
 
@@ -605,64 +653,6 @@ export const AdministrationView: React.FC = () => {
       {/* ========================================================================= */}
       {activeTab === 'locks' && (
         <div className="space-y-6">
-          {/* Interactive Date Validation Sandbox */}
-          <Card className="p-4 bg-slate-50 border-slate-200">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-brand-600" />
-                  Financial Period Lock Enforcement Sandbox
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Simulate ERP transaction date validation against locked fiscal calendars before posting vouchers or invoices.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <input
-                  type="date"
-                  value={testDate}
-                  onChange={(e) => {
-                    setTestDate(e.target.value);
-                    setTestResult(null);
-                  }}
-                  className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg shadow-2xs font-mono focus:ring-1 focus:ring-brand-500"
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleRunLockTest}
-                  className="text-xs font-medium bg-white hover:bg-slate-100"
-                >
-                  Verify Date Lock
-                </Button>
-              </div>
-            </div>
-
-            {testResult && (
-              <div className={`mt-3 p-3 rounded-lg text-xs font-mono flex items-center justify-between ${testResult.isLocked
-                ? 'bg-rose-50 border border-rose-200 text-rose-800'
-                : 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-                }`}>
-                <div className="flex items-center gap-2">
-                  {testResult.isLocked ? (
-                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                  ) : (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  )}
-                  <span>
-                    {testResult.isLocked
-                      ? `ACCESS RESTRICTED: Transaction date ${testDate} falls within locked period "${testResult.periodName}". Retroactive modifications are rejected.`
-                      : `ACCESS GRANTED: Transaction date ${testDate} is within an OPEN financial period. Journal and invoice entries permitted.`}
-                  </span>
-                </div>
-                <Badge variant={testResult.isLocked ? 'danger' : 'success'} className="uppercase">
-                  {testResult.isLocked ? 'BLOCKED' : 'PERMITTED'}
-                </Badge>
-              </div>
-            )}
-          </Card>
-
           {/* Period Locks Table */}
           <Card className="overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex items-center justify-between">
@@ -810,14 +800,6 @@ export const AdministrationView: React.FC = () => {
                             onClick={() => handleOpenEditSeries(s)}
                           >
                             Configure
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-xs text-brand-700 border-brand-200 hover:bg-brand-50"
-                            onClick={() => handleGenerateSampleNumber(s.document_type)}
-                          >
-                            Next Number
                           </Button>
                         </td>
                       </tr>

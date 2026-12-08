@@ -869,29 +869,32 @@ class InventoryService extends BaseStore {
 
     let remoteMovement: StockMovement | null = null;
     try {
-      const { data, error } = await supabase.rpc('post_stock_outward', {
-        p_branch_id: input.branch_id || item.branch_id || null,
-        p_movement_date: input.movement_date,
-        p_transaction_type: input.transaction_type,
-        p_item_id: input.item_id,
-        p_source_location_id: input.source_location_id,
-        p_quantity: input.quantity,
-        p_work_id: input.work_id || null,
-        p_destination_location_id: input.destination_location_id || null,
-        p_employee_id: input.employee_id || null,
-        p_reference_number: input.reference_number || null,
-        p_remarks: input.remarks || null,
-        p_approved_by: input.approved_by || null,
-        p_created_by_name: input.created_by_name,
-        p_idempotency_key: idempotencyKey,
-      });
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session) {
+        const { data, error } = await supabase.rpc('post_stock_outward', {
+          p_branch_id: input.branch_id || item.branch_id || null,
+          p_movement_date: input.movement_date,
+          p_transaction_type: input.transaction_type,
+          p_item_id: input.item_id,
+          p_source_location_id: input.source_location_id,
+          p_quantity: input.quantity,
+          p_work_id: input.work_id || null,
+          p_destination_location_id: input.destination_location_id || null,
+          p_employee_id: input.employee_id || null,
+          p_reference_number: input.reference_number || null,
+          p_remarks: input.remarks || null,
+          p_approved_by: input.approved_by || null,
+          p_created_by_name: input.created_by_name,
+          p_idempotency_key: idempotencyKey,
+        });
 
-      if (error) {
-        if (!error.message?.includes('Could not find the function')) {
-          throw new Error(error.message);
+        if (error) {
+          if (!error.message?.includes('Could not find the function')) {
+            throw new Error(error.message);
+          }
+        } else if (data) {
+          remoteMovement = data as StockMovement;
         }
-      } else if (data) {
-        remoteMovement = data as StockMovement;
       }
     } catch (err: any) {
       if (err?.message && !err.message.includes('fetch') && !err.message.includes('network')) {
@@ -1229,16 +1232,19 @@ class InventoryService extends BaseStore {
 
     let postedViaRpc = false;
     try {
-      const { error } = await supabase.rpc('post_goods_receipt', {
-        p_grn_id: grnId,
-        p_approved_by: approvedBy,
-      });
-      if (error) {
-        if (!error.message?.includes('Could not find the function')) {
-          throw new Error(error.message);
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session) {
+        const { error } = await supabase.rpc('post_goods_receipt', {
+          p_grn_id: grnId,
+          p_approved_by: approvedBy,
+        });
+        if (error) {
+          if (!error.message?.includes('Could not find the function')) {
+            throw new Error(error.message);
+          }
+        } else {
+          postedViaRpc = true;
         }
-      } else {
-        postedViaRpc = true;
       }
     } catch (err: any) {
       if (err?.message && !err.message.includes('fetch') && !err.message.includes('network')) {
@@ -1509,18 +1515,21 @@ class InventoryService extends BaseStore {
 
     let approvedViaRpc = false;
     try {
-      const { error } = await supabase.rpc('approve_stock_adjustment', {
-        p_adjustment_id: adjustmentId,
-        p_approve: approve,
-        p_approver_name: approverName,
-        p_rejection_reason: rejectionReason || null,
-      });
-      if (error) {
-        if (!error.message?.includes('Could not find the function')) {
-          throw new Error(error.message);
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session) {
+        const { error } = await supabase.rpc('approve_stock_adjustment', {
+          p_adjustment_id: adjustmentId,
+          p_approve: approve,
+          p_approver_name: approverName,
+          p_rejection_reason: rejectionReason || null,
+        });
+        if (error) {
+          if (!error.message?.includes('Could not find the function')) {
+            throw new Error(error.message);
+          }
+        } else {
+          approvedViaRpc = true;
         }
-      } else {
-        approvedViaRpc = true;
       }
     } catch (err: any) {
       if (err?.message && !err.message.includes('fetch') && !err.message.includes('network')) {

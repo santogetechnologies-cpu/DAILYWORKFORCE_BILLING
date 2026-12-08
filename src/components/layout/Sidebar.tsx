@@ -22,7 +22,6 @@ import {
   HandCoins,
   TrendingUp,
   FileCheck,
-  Plus,
   ClipboardList,
   ArrowLeftRight,
   Scale,
@@ -35,15 +34,8 @@ import {
   LogOut,
   UserPlus,
   FolderPlus,
-  Package,
-  Layers,
-  AlertTriangle,
-  PackageX,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  BookOpen,
-  SlidersHorizontal,
   BarChart3,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { userService } from '../../services/userService';
@@ -55,13 +47,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => {
-  const [worksExpanded, setWorksExpanded] = useState(false);
-  const [workforceExpanded, setWorkforceExpanded] = useState(false);
-  const [expensesExpanded, setExpensesExpanded] = useState(false);
-  const [quotationsExpanded, setQuotationsExpanded] = useState(false);
-  const [billingExpanded, setBillingExpanded] = useState(false);
-  const [inventoryExpanded, setInventoryExpanded] = useState(false);
-  const [vendorsExpanded, setVendorsExpanded] = useState(false);
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, role, signOut, branchName } = useAuth();
@@ -141,10 +127,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
     },
   ];
 
-  // Role-based filtering of the 6 primary buttons
+  // Role-based filtering: Admin login uses strict PDF 12-module navigation without duplicate action shortcuts
   const authorizedPrimaryButtons = primaryButtons.filter(btn => {
+    if (isSuperAdmin) return btn.id === 'dashboard';
     if (btn.isDirectNav) return true;
-    if (isSuperAdmin) return true;
     if (isManager) {
       return hasPermission(btn.requiredPermissions);
     }
@@ -303,19 +289,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
     return location.pathname === modPath;
   };
 
-  // Remaining ERP Modules (positioned below the 6 primary permanent buttons)
+  // Remaining PDF Primary Modules (02–12, positioned compactly below 01 Dashboard & Analytics)
   const mainModules = [
-    { name: 'Customers & Leads', path: '/customers', icon: Users2 },
+    { name: 'Customers & Enquiries', path: '/customers', icon: Users2 },
     {
       name: 'Works & Projects',
       path: '/works',
       icon: Briefcase,
       subItems: [
         { name: 'Works Register', path: '/works', icon: Briefcase },
-        { name: 'Industry Workflows', path: '/industry', icon: Sparkles },
         { name: 'Measurement Books', path: '/measurements', icon: Ruler },
         { name: 'Scope Variations', path: '/variations', icon: GitPullRequest },
         { name: 'Handover & Snags', path: '/handover', icon: Award },
+        { name: 'Industry Workflows', path: '/industry', icon: Sparkles },
       ],
     },
     {
@@ -324,7 +310,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
       icon: FileSpreadsheet,
       subItems: [
         { name: 'Quotations Register', path: '/quotations', icon: FileSpreadsheet },
-        { name: 'Build Quotation', path: '/quotations/new', icon: Plus },
         { name: 'Legal Contracts', path: '/contracts', icon: FileCheck },
       ],
     },
@@ -338,7 +323,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
         { name: 'Site Attendance', path: '/workforce/attendance', icon: ShieldCheck },
         { name: 'Cost Allocation', path: '/workforce/cost-allocation', icon: Calculator },
         { name: 'Worker Advances', path: '/workforce/advances', icon: HandCoins },
-        { name: 'Worker Loans', path: '/workforce/loans', icon: Banknote },
       ],
     },
     {
@@ -351,28 +335,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
       ],
     },
     {
-      name: 'Materials & Tools',
+      name: 'Materials & Inventory',
       path: '/inventory',
       icon: Boxes,
       subItems: [
-        { name: 'Inventory Overview', path: '/inventory', icon: Boxes },
-        { name: 'Item Master', path: '/inventory/items', icon: Package },
-        { name: 'Stock Availability', path: '/inventory/availability', icon: Layers },
-        { name: 'Low Stock Alerts', path: '/inventory/low-stock', icon: AlertTriangle },
-        { name: 'Out of Stock', path: '/inventory/out-of-stock', icon: PackageX },
-        { name: 'Stock Inward & PO', path: '/inventory/inward', icon: ArrowDownToLine },
-        { name: 'Stock Outward', path: '/inventory/outward', icon: ArrowUpFromLine },
-        { name: 'Stock Ledger', path: '/inventory/ledger', icon: BookOpen },
-        { name: 'Stock Adjustments', path: '/inventory/adjustments', icon: SlidersHorizontal },
-        { name: 'Stock Transfers', path: '/inventory/transfers', icon: ArrowLeftRight },
+        { name: 'Stock & Inventory', path: '/inventory', icon: Boxes },
         { name: 'Site Requisitions', path: '/inventory/requisitions', icon: ClipboardList },
+        { name: 'Stock Transfers', path: '/inventory/transfers', icon: ArrowLeftRight },
         { name: 'Reconciliation', path: '/inventory/reconciliation', icon: Scale },
-        { name: 'Stock Reports', path: '/inventory/reports', icon: BarChart3 },
         { name: 'Tools Register', path: '/inventory/tools', icon: Wrench },
       ],
     },
     {
-      name: 'Billing & Invoices',
+      name: 'Billing & Collections',
       path: '/billing',
       icon: Receipt,
       subItems: [
@@ -381,7 +356,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
       ],
     },
     {
-      name: 'Vendors & Subcontract',
+      name: 'Vendors & Subcontractors',
       path: '/vendors',
       icon: Truck,
       subItems: [
@@ -411,7 +386,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
         { name: 'Warranty Claims', path: '/services', icon: ShieldCheck },
       ],
     },
-    { name: 'Settings & Admin', path: '/admin', icon: Settings },
+    {
+      name: 'Reports & Administration',
+      path: '/admin',
+      icon: Settings,
+      subItems: [
+        { name: 'Reports Center', path: '/admin?tab=reports', icon: BarChart3 },
+        { name: 'System Configuration', path: '/admin?tab=settings', icon: Settings },
+        { name: 'Users & Roles', path: '/admin?tab=users', icon: ShieldCheck },
+        { name: 'Branches & Locations', path: '/admin?tab=branches', icon: Building2 },
+        { name: 'Locks, Series & Audit', path: '/admin?tab=locks', icon: Lock },
+      ],
+    },
   ];
 
   return (
@@ -495,17 +481,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
           <div className="border-t border-[var(--erp-border)]" />
         </div>
 
-        {/* Other ERP Modules */}
+        {/* PDF Primary ERP Modules (02–12) */}
         <div className="space-y-1">
           {mainModules.filter(mod => isModuleAllowed(mod.path)).map(mod => {
             const Icon = mod.icon;
-            const isWorks = mod.path === '/works';
-            const isWorkforce = mod.path === '/workforce';
-            const isExpenses = mod.path === '/expenses';
-            const isQuotations = mod.path === '/quotations';
-            const isBilling = mod.path === '/billing';
-            const isInventory = mod.path === '/inventory';
-            const isVendors = mod.path === '/vendors';
+            const isExpanded = Boolean(expandedModules[mod.path]);
             const active = isModuleActive(mod.path);
 
             return (
@@ -514,13 +494,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
                   to={mod.subItems ? mod.subItems[0].path : mod.path}
                   onClick={() => {
                     if (mod.subItems && !collapsed) {
-                      if (isWorks) setWorksExpanded(!worksExpanded);
-                      if (isWorkforce) setWorkforceExpanded(!workforceExpanded);
-                      if (isExpenses) setExpensesExpanded(!expensesExpanded);
-                      if (isQuotations) setQuotationsExpanded(!quotationsExpanded);
-                      if (isBilling) setBillingExpanded(!billingExpanded);
-                      if (isInventory) setInventoryExpanded(!inventoryExpanded);
-                      if (isVendors) setVendorsExpanded(!vendorsExpanded);
+                      setExpandedModules(prev => ({ ...prev, [mod.path]: !prev[mod.path] }));
                     }
                   }}
                   className={`
@@ -541,7 +515,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
                   {!collapsed && (
                     <span className="truncate flex-1 text-[13px] leading-snug">{mod.name}</span>
                   )}
-                  {/* Collapsed Tooltip */}
                   {collapsed && (
                     <div className="absolute left-full ml-3 px-2.5 py-1.5 bg-[var(--erp-emerald-deep)] text-white text-xs rounded-md shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-50 whitespace-nowrap">
                       {mod.name}
@@ -549,193 +522,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
                   )}
                 </NavLink>
 
-              {/* Sub items for Vendors & Subcontract */}
-              {!collapsed && isVendors && vendorsExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        end={sub.path === '/vendors'}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub items for Works & Projects */}
-              {!collapsed && isWorks && worksExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        end={sub.path === '/works'}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub items for Materials & Tools */}
-              {!collapsed && isInventory && inventoryExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        end={sub.path === '/inventory'}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub items for Quotations & Contracts */}
-              {!collapsed && isQuotations && quotationsExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub items for Workforce */}
-              {!collapsed && isWorkforce && workforceExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub items for Billing */}
-              {!collapsed && isBilling && billingExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sub items for Expenses & Finance */}
-              {!collapsed && isExpenses && expensesExpanded && mod.subItems && (
-                <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
-                  {mod.subItems.map(sub => {
-                    const SubIcon = sub.icon;
-                    return (
-                      <NavLink
-                        key={sub.name}
-                        to={sub.path}
-                        className={({ isActive }) => `
-                          flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
-                          ${
-                            isActive
-                              ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
-                              : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
-                          }
-                        `}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{sub.name}</span>
-                      </NavLink>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
+                {!collapsed && isExpanded && mod.subItems && (
+                  <div className="pl-4 pr-1 py-1 space-y-0.5 border-l border-[var(--erp-border)] ml-5 my-1">
+                    {mod.subItems.map(sub => {
+                      const SubIcon = sub.icon;
+                      return (
+                        <NavLink
+                          key={sub.name}
+                          to={sub.path}
+                          end={sub.path === mod.path}
+                          className={({ isActive }) => `
+                            flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all
+                            ${
+                              isActive
+                                ? 'bg-[var(--erp-emerald-soft)] text-[var(--erp-emerald)] font-semibold'
+                                : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-elevated)]'
+                            }
+                          `}
+                        >
+                          <SubIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{sub.name}</span>
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

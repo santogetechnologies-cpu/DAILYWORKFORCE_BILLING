@@ -30,6 +30,8 @@ import { financeService } from '../../services/financeService';
 import { billingService } from '../../services/billingService';
 import { inventoryService } from '../../services/inventoryService';
 import { branchService } from '../../services/branchService';
+import { adminService } from '../../services/adminService';
+import { measurementsService } from '../../services/measurementsService';
 
 // ---------------------------------------------------------------------------
 // Compact Local Presentation Primitives (Glasswindow Aesthetic)
@@ -181,7 +183,6 @@ export const DashboardView: React.FC = () => {
   const requisitions = inventoryService.getRequisitions();
   const tools = inventoryService.getTools();
   const branches = branchService.getBranches();
-  const activeBranches = branches.filter(b => b.is_active);
 
   // Common Aggregates (Unchanged)
   const activeWorkers = workers.filter(w => w.status === 'active').length;
@@ -198,9 +199,33 @@ export const DashboardView: React.FC = () => {
   const totalGrossProfit = totalEarnedRevenue - totalDirectCosts;
   const grossMargin = totalEarnedRevenue > 0 ? Math.round((totalGrossProfit / totalEarnedRevenue) * 100) : 0;
 
-  // Total Billed and Retention (Unchanged)
+  // Total Billed, Retention, Pending Collection & Unbilled Work (PDF 11.1)
   const totalInvoiced = invoices.reduce((s, i) => s + (i.net_payable || 0), 0);
   const totalRetention = invoices.reduce((s, i) => s + (i.retention_deducted || 0), 0);
+  const activeWorksCount = works.filter(w =>
+    ['in_progress', 'planning', 'approved', 'inspection'].includes(w.status)
+  ).length;
+  const pendingCollection = invoices.reduce(
+    (s, i) => s + Math.max(0, Number(i.balance_due ?? (i.net_payable - (i.amount_paid || 0)))),
+    0
+  );
+  const unbilledWork = Math.max(0, totalEarnedRevenue - totalInvoiced);
+
+  // Pending Approvals & Alerts for Owner Dashboard (PDF 11.4)
+  const pendingQuotesCount = quotations.filter(
+    q => q.status === 'pending_approval' || q.discount_approval_status === 'pending_approval'
+  ).length;
+  const pendingVariationsCount = measurementsService
+    .getVariations()
+    .filter(v => v.status === 'submitted').length;
+  const pendingReqsCount = requisitions.filter(r => r.status === 'pending').length;
+  const pendingAdjustmentsCount = inventoryService
+    .getStockAdjustments()
+    .filter(a => a.status === 'pending_approval').length;
+  const pendingPOsCount = inventoryService
+    .getPurchaseOrders()
+    .filter(po => po.status === 'pending_approval').length;
+  const unreadAlerts = adminService.getSystemNotifications().unreadCount;
 
   // Chart data derived directly from live existing works / invoices
   const worksChartPoints: CapsuleBarPoint[] = works.slice(0, 7).map(w => ({
@@ -248,57 +273,50 @@ export const DashboardView: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-2">
               <NavLink
-                to="/admin"
+                to="/finance/profitability"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--erp-emerald)] hover:bg-[var(--erp-emerald-deep)] text-white text-xs font-semibold transition-colors shadow-2xs"
               >
-                <Building2 className="w-3.5 h-3.5" />
-                <span>Branch Management</span>
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>Site Profitability</span>
               </NavLink>
               <NavLink
-                to="/admin"
+                to="/admin?tab=reports"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--erp-bg-card)] hover:bg-[var(--erp-bg-elevated)] border border-[var(--erp-border)] text-[var(--erp-text-primary)] text-xs font-semibold transition-colors"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[var(--erp-emerald)]" />
-                <span>User Permissions</span>
-              </NavLink>
-              <NavLink
-                to="/finance/profitability"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--erp-bg-card)] hover:bg-[var(--erp-bg-elevated)] border border-[var(--erp-border)] text-[var(--erp-text-primary)] text-xs font-semibold transition-colors"
-              >
-                <TrendingUp className="w-3.5 h-3.5 text-[var(--erp-emerald)]" />
-                <span>Site P&amp;L</span>
+                <span>Reports &amp; Controls</span>
               </NavLink>
             </div>
           </div>
 
-          {/* Executive KPI Strip */}
+          {/* PDF Section 11.1 Owner Dashboard KPI Strip */}
           <KpiStrip
             items={[
               {
-                title: 'Active Contract Portfolio',
-                value: `₹${(totalContractValue / 100000).toFixed(1)}L`,
-                badge: `${works.length} projects`,
-                subtitle: `${works.length} active works across sites`,
+                title: 'Active Works',
+                value: activeWorksCount,
+                badge: `${works.length} total`,
+                subtitle: `${works.length} work records in ${branchName}`,
                 icon: <Briefcase className="w-4 h-4" />,
               },
               {
-                title: 'Recognized Earned Revenue',
-                value: `₹${(totalEarnedRevenue / 100000).toFixed(2)}L`,
-                subtitle: 'Completion × Contract Value',
-                icon: <TrendingUp className="w-4 h-4" />,
+                title: 'Workers Present',
+                value: `${presentCount} / ${activeWorkers}`,
+                subtitle: `${todayAllotments.length} allotted today`,
+                icon: <HardHat className="w-4 h-4" />,
               },
               {
-                title: 'Gross Operating Profit',
-                value: `₹${(totalGrossProfit / 100000).toFixed(2)}L`,
+                title: 'Pending Collection',
+                value: `₹${(pendingCollection / 100000).toFixed(2)}L`,
+                subtitle: `${invoices.filter(i => (i.balance_due ?? i.net_payable - (i.amount_paid || 0)) > 0).length} open invoices`,
+                icon: <Receipt className="w-4 h-4" />,
+              },
+              {
+                title: 'Unbilled Work',
+                value: `₹${(unbilledWork / 100000).toFixed(2)}L`,
                 badge: `+${grossMargin}% margin`,
-                subtitle: `Enterprise margin: ${grossMargin}%`,
-                icon: <CheckCircle2 className="w-4 h-4" />,
-              },
-              {
-                title: 'Operating Branches',
-                value: `${activeBranches.length} Active`,
-                subtitle: `Out of ${branches.length} provisioned`,
-                icon: <Building2 className="w-4 h-4" />,
+                subtitle: `Gross profit ₹${(totalGrossProfit / 100000).toFixed(2)}L`,
+                icon: <TrendingUp className="w-4 h-4" />,
               },
             ]}
           />
@@ -424,8 +442,45 @@ export const DashboardView: React.FC = () => {
               </div>
 
               <div className="bg-[var(--erp-bg-card)] rounded-2xl border border-[var(--erp-border)] shadow-[0_1px_3px_rgba(22,74,63,0.03)] p-5 space-y-3">
-                <h2 className="text-sm font-semibold text-[var(--erp-text-primary)]">Enterprise Ledger Snapshot</h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-[var(--erp-text-primary)]">Approvals &amp; Alerts</h2>
+                  <NavLink to="/admin?tab=notifications" className="text-xs font-semibold text-[var(--erp-emerald)] hover:underline">
+                    View Alerts
+                  </NavLink>
+                </div>
+                <div className="space-y-2 text-xs pt-1">
+                  <NavLink to="/quotations" className="flex items-center justify-between py-1 border-b border-[var(--erp-border)] hover:text-[var(--erp-emerald)]">
+                    <span className="text-[var(--erp-text-secondary)]">Pending Quotations / Discounts</span>
+                    <span className="font-mono font-semibold text-[var(--erp-text-primary)]">{pendingQuotesCount}</span>
+                  </NavLink>
+                  <NavLink to="/variations" className="flex items-center justify-between py-1 border-b border-[var(--erp-border)] hover:text-[var(--erp-emerald)]">
+                    <span className="text-[var(--erp-text-secondary)]">Pending Extra Work Variations</span>
+                    <span className="font-mono font-semibold text-[var(--erp-text-primary)]">{pendingVariationsCount}</span>
+                  </NavLink>
+                  <NavLink to="/inventory/requisitions" className="flex items-center justify-between py-1 border-b border-[var(--erp-border)] hover:text-[var(--erp-emerald)]">
+                    <span className="text-[var(--erp-text-secondary)]">Material Requisitions / POs</span>
+                    <span className="font-mono font-semibold text-[var(--erp-text-primary)]">{pendingReqsCount + pendingPOsCount}</span>
+                  </NavLink>
+                  <NavLink to="/inventory/adjustments" className="flex items-center justify-between py-1 border-b border-[var(--erp-border)] hover:text-[var(--erp-emerald)]">
+                    <span className="text-[var(--erp-text-secondary)]">Stock Adjustments Approval</span>
+                    <span className="font-mono font-semibold text-[var(--erp-text-primary)]">{pendingAdjustmentsCount}</span>
+                  </NavLink>
+                  <NavLink to="/admin?tab=notifications" className="flex items-center justify-between py-1">
+                    <span className="text-[var(--erp-text-secondary)]">Unread Leakage Alerts</span>
+                    <span className="font-mono font-semibold text-rose-600">{unreadAlerts}</span>
+                  </NavLink>
+                </div>
+              </div>
+
+              <div className="bg-[var(--erp-bg-card)] rounded-2xl border border-[var(--erp-border)] shadow-[0_1px_3px_rgba(22,74,63,0.03)] p-5 space-y-3">
+                <h2 className="text-sm font-semibold text-[var(--erp-text-primary)]">Site Profitability &amp; Ledger</h2>
                 <div className="space-y-2.5 text-xs pt-1">
+                  <div className="flex items-center justify-between py-1 border-b border-[var(--erp-border)]">
+                    <span className="text-[var(--erp-text-secondary)]">Earned Revenue</span>
+                    <span className="font-mono font-semibold text-[var(--erp-text-primary)]">
+                      ₹{(totalEarnedRevenue / 100000).toFixed(2)}L
+                    </span>
+                  </div>
                   <div className="flex items-center justify-between py-1 border-b border-[var(--erp-border)]">
                     <span className="text-[var(--erp-text-secondary)]">Total Billed Invoices</span>
                     <span className="font-mono font-semibold text-[var(--erp-text-primary)]">
@@ -438,16 +493,10 @@ export const DashboardView: React.FC = () => {
                       ₹{(totalRetention / 100000).toFixed(2)}L
                     </span>
                   </div>
-                  <div className="flex items-center justify-between py-1 border-b border-[var(--erp-border)]">
+                  <div className="flex items-center justify-between py-1">
                     <span className="text-[var(--erp-text-secondary)]">Direct Project Costs</span>
                     <span className="font-mono font-semibold text-[var(--erp-text-primary)]">
                       ₹{(totalDirectCosts / 100000).toFixed(2)}L
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-[var(--erp-text-secondary)]">Active Workforce</span>
-                    <span className="font-mono font-semibold text-[var(--erp-emerald)]">
-                      {presentCount} / {activeWorkers} Present
                     </span>
                   </div>
                 </div>
