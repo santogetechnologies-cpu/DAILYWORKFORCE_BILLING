@@ -54,8 +54,11 @@ export const StockNavTabs: React.FC = () => {
     : INVENTORY_TABS;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-1.5 shadow-2xs overflow-x-auto">
-      <nav className="flex items-center gap-1 min-w-max" aria-label="Stock Management Navigation">
+    <div className="bg-white border border-slate-200 rounded-xl p-2.5 shadow-2xs">
+      <nav
+        className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"
+        aria-label="Stock Management Navigation"
+      >
         {visibleTabs.map(tab => {
           const Icon = tab.icon;
           return (
@@ -64,15 +67,15 @@ export const StockNavTabs: React.FC = () => {
               to={tab.path}
               end={tab.end}
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                `inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium border whitespace-nowrap transition-all duration-150 ${
                   isActive
-                    ? 'bg-emerald-700 text-white shadow-2xs font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs font-semibold'
+                    : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:bg-emerald-50/60 hover:text-emerald-800 hover:border-emerald-300'
                 }`
               }
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span>{tab.label}</span>
+              <span className="truncate">{tab.label}</span>
             </NavLink>
           );
         })}
